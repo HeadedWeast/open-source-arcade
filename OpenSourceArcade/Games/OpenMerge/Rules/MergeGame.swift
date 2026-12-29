@@ -184,7 +184,10 @@ struct MergeGame: Codable, Equatable {
             pieces[a].dy = (one.dy + two.dy) / 2
             pieces[a].spin = (one.spin + two.spin) / 2
             pieces[a].growth = 0
-            if one.skin != nil { pieces[a].skin = MergeLiquid.circle(pieces[a]) }
+            if one.skin != nil {
+                let others = pieces.indices.filter { $0 != a && !gone.contains($0) }.map { pieces[$0] }
+                pieces[a].skin = MergeLiquid.circle(pieces[a], around: others)
+            }
             pieces[a].timeOver = 0
         }
         guard !gone.isEmpty else { return }

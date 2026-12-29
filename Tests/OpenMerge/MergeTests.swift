@@ -335,3 +335,54 @@ func quickDropsKeepEveryPiece(rigidity: Double, gravity: Double) {
     }
     #expect(Double(steps) * MergePhysics.step < MergeGame.timeBetweenDrops)
 }
+
+// MARK: Pieces inside each other
+
+/// Whether a soft piece's middle is inside another.
+private func isSwallowed(_ piece: MergePiece, by other: MergePiece) -> Bool {
+    guard let skin = other.skin else { return false }
+    var isInside = false
+    var last = skin.count - 4
+    for next in stride(from: 0, to: skin.count, by: 4) {
+        let (x1, y1, x2, y2) = (skin[last], skin[last + 1], skin[next], skin[next + 1])
+        if (y1 > piece.y) != (y2 > piece.y), piece.x < (x2 - x1) * (piece.y - y1) / (y2 - y1) + x1 { isInside.toggle() }
+        last = next
+    }
+    return isInside
+}
+
+@Test(arguments: [0, 0.25, 0.45])
+func mergingDoesntSwallowTheSmallPieceBetween(rigidity: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: 0.5, gravity: 0.75)
+    let radius = MergePiece.radius(ofLevel: 8), small = MergePiece.radius(ofLevel: 1)
+    var game = MergeGame()
+    // Two big ones side by side on the floor, about to touch, with a small one under them.
+    game.pieces = [
+        MergePiece(id: 1, level: 8, x: 50 - radius - 0.5, y: world.height - radius),
+        MergePiece(id: 2, level: 8, x: 50 + radius + 0.5, y: world.height - radius),
+        MergePiece(id: 3, level: 1, x: 50, y: world.height - small),
+    ]
+    var covered = 0
+    for _ in 0..<240 * 3 {
+        game.step(in: world)
+        guard let big = game.pieces.first(where: { $0.level == 9 }), let one = game.pieces.first(where: { $0.level == 1 })
+        else { continue }
+        if isSwallowed(one, by: big) { covered += 1 }
+    }
+    // A tenth of a second at most, which is too short to notice.
+    #expect(covered < 24)
+    #expect(game.pieces.map(\.level).sorted() == [1, 9])
+}
+
+@Test(arguments: [0, 0.25, 0.45], [-12.0, -4, 0, 7, 14])
+func swallowedPiecesGetOut(rigidity: Double, offset: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: 0.5, gravity: 0.75)
+    let radius = MergePiece.radius(ofLevel: 9), small = MergePiece.radius(ofLevel: 4)
+    var game = MergeGame()
+    game.pieces = [
+        MergePiece(id: 1, level: 9, x: 50, y: world.height - radius),
+        MergePiece(id: 2, level: 4, x: 50 + offset, y: world.height - small),
+    ]
+    for _ in 0..<240 { game.step(in: world) }
+    #expect(game.pieces.count == 2 && !isSwallowed(game.pieces[1], by: game.pieces[0]))
+}

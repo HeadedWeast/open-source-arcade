@@ -11,6 +11,11 @@ enum MergeLiquid {
     private static let touch = 0.35
     /// The most two blobs are pushed apart at once, so squeezed ones ooze and don't pop.
     private static let mostPush = 0.3
+    /// How far a blob that's stuck inside another slides out at once. It takes this much to get
+    /// past others that are pressed against the way out.
+    private static let slideOut = 0.6
+    /// Edges this close to the floor or a wall are pressed against it.
+    private static let pressed = 1.0
 
     /// How quickly liquid that's coming to rest loses its speed.
     private static let thickest = 30.0
@@ -23,6 +28,38 @@ enum MergeLiquid {
             let angle = Double(index) / Double(count) * 2 * .pi
             return [piece.x + cos(angle) * radius, piece.y + sin(angle) * radius, piece.dx, piece.dy]
         }
+    }
+
+    /// The points of a piece that was just made by a merge. It's round, but dented where others are
+    /// in the way. Otherwise it would swallow small ones between the two that merged.
+    static func circle(_ piece: MergePiece, around others: [MergePiece]) -> [Double] {
+        var points = circle(piece)
+        let near = others.filter { other in
+            let (x, y) = (other.x - piece.x, other.y - piece.y)
+            let reach = piece.radius + other.radius * 2
+            return x * x + y * y < reach * reach
+        }
+        for i in stride(from: 0, to: points.count, by: 4) {
+            let (x, y) = (points[i] - piece.x, points[i + 1] - piece.y)
+            var share = 1.0
+            for other in near {
+                guard let skin = other.skin else { continue }
+                var last = skin.count - 4
+                for next in stride(from: 0, to: skin.count, by: 4) {
+                    // Where the line from the middle to this point crosses the other's edge.
+                    let (ax, ay) = (skin[last] - piece.x, skin[last + 1] - piece.y)
+                    let (ex, ey) = (skin[next] - skin[last], skin[next + 1] - skin[last + 1])
+                    last = next
+                    let cross = x * ey - y * ex
+                    guard abs(cross) > 1e-9 else { continue }
+                    let far = (ax * ey - ay * ex) / cross, along = (ax * y - ay * x) / cross
+                    if far > 0, (0...1).contains(along) { share = min(share, far) }
+                }
+            }
+            points[i] = piece.x + x * max(0.1, share)
+            points[i + 1] = piece.y + y * max(0.1, share)
+        }
+        return points
     }
 
     /// Bigger blobs get more points.
@@ -43,7 +80,11 @@ enum MergeLiquid {
             }
             for a in blobs.indices {
                 for b in blobs.indices.dropFirst(a + 1) where blobs[a].isNear(blobs[b]) {
-                    let one = push(&blobs, a, outOf: b), two = push(&blobs, b, outOf: a)
+                    if slide(&blobs, a, outOf: b, in: world) || slide(&blobs, b, outOf: a, in: world) {
+                        if round == rounds - 1 { touching.append((a, b)) }
+                        continue
+                    }
+                    let one = push(&blobs, a, outOf: b, in: world), two = push(&blobs, b, outOf: a, in: world)
                     if round == rounds - 1, one || two { touching.append((a, b)) }
                 }
             }
@@ -59,9 +100,51 @@ enum MergeLiquid {
         return touching
     }
 
+    /// Moves a whole blob if its middle is inside another. Pushing its points out one by one would
+    /// pull it to several sides at once, and it could stay stuck. Both move as far, however heavy
+    /// they are, or a small one couldn't make room for itself.
+    /// - Returns: whether it was inside.
+    private static func slide(_ blobs: inout [Blob], _ a: Int, outOf b: Int, in world: MergeWorld) -> Bool {
+        let (x, y) = blobs[a].middle
+        guard x > blobs[b].left, x < blobs[b].right, y > blobs[b].top, y < blobs[b].bottom else { return false }
+        let way = wayOut(ofX: x, y: y, blobs[b], in: world)
+        guard way.isInside, way.distance.isFinite else { return false }
+        let step = slideOut / 2 / max(1e-6, way.distance)
+        blobs[a].shift(way.x * step, way.y * step)
+        blobs[b].shift(-way.x * step, -way.y * step)
+        return true
+    }
+
+    /// The shortest way from a point to a blob's edge. The floor and walls are in the way of the
+    /// parts of its edge that are pressed against them, so those don't count.
+    private static func wayOut(
+        ofX x: Double, y: Double, _ blob: Blob, in world: MergeWorld
+    ) -> (isInside: Bool, distance: Double, edge: Int, along: Double, x: Double, y: Double) {
+        var isInside = false
+        var nearest = Double.infinity
+        var edge = 0, along = 0.0, toX = 0.0, toY = 0.0
+        var last = blob.x.count - 1
+        for next in blob.x.indices {
+            let (x1, y1) = (blob.x[last], blob.y[last])
+            let (x2, y2) = (blob.x[next], blob.y[next])
+            if (y1 > y) != (y2 > y), x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 { isInside.toggle() }
+            let isPressed = min(y1, y2) > world.height - pressed
+                || max(x1, x2) < pressed || min(x1, x2) > world.width - pressed
+            if !isPressed {
+                let (ex, ey) = (x2 - x1, y2 - y1)
+                let share = min(1, max(0, ((x - x1) * ex + (y - y1) * ey) / max(1e-9, ex * ex + ey * ey)))
+                let (dx, dy) = (x1 + ex * share - x, y1 + ey * share - y)
+                let distance = dx * dx + dy * dy
+                if distance < nearest { (nearest, edge, along, toX, toY) = (distance, last, share, dx, dy) }
+            }
+            last = next
+        }
+        return (isInside, nearest.squareRoot(), edge, along, toX, toY)
+    }
+
     /// Moves points of one blob that are inside another to its edge, and the edge to meet them.
     /// - Returns: whether they touch.
-    private static func push(_ blobs: inout [Blob], _ a: Int, outOf b: Int) -> Bool {
+    private static func push(_ blobs: inout [Blob], _ a: Int, outOf b: Int, in world: MergeWorld) -> Bool {
         var isTouching = false
         let (heavyA, heavyB) = (blobs[a].pointMass, blobs[b].pointMass)
         let count = blobs[b].x.count
@@ -69,24 +152,9 @@ enum MergeLiquid {
             let (x, y) = (blobs[a].x[i], blobs[a].y[i])
             guard x > blobs[b].left - touch, x < blobs[b].right + touch,
                   y > blobs[b].top - touch, y < blobs[b].bottom + touch else { continue }
-            var isInside = false
-            var nearest = Double.infinity
-            var edge = 0, along = 0.0, toX = 0.0, toY = 0.0
-            var last = count - 1
-            for next in 0..<count {
-                let (x1, y1) = (blobs[b].x[last], blobs[b].y[last])
-                let (x2, y2) = (blobs[b].x[next], blobs[b].y[next])
-                if (y1 > y) != (y2 > y), x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 { isInside.toggle() }
-                let (ex, ey) = (x2 - x1, y2 - y1)
-                let share = min(1, max(0, ((x - x1) * ex + (y - y1) * ey) / max(1e-9, ex * ex + ey * ey)))
-                let (dx, dy) = (x1 + ex * share - x, y1 + ey * share - y)
-                let distance = dx * dx + dy * dy
-                if distance < nearest { (nearest, edge, along, toX, toY) = (distance, last, share, dx, dy) }
-                last = next
-            }
-            if nearest < touch * touch || isInside { isTouching = true }
-            guard isInside else { continue }
-            let depth = nearest.squareRoot()
+            let (isInside, depth, edge, along, toX, toY) = wayOut(ofX: x, y: y, blobs[b], in: world)
+            if depth < touch || isInside { isTouching = true }
+            guard isInside, depth.isFinite else { continue }
             let ease = depth > mostPush ? mostPush / depth : 1
             let moveA = ease * heavyB / (heavyA + heavyB), moveB = ease * heavyA / (heavyA + heavyB)
             blobs[a].x[i] += toX * moveA
@@ -110,6 +178,10 @@ enum MergeLiquid {
         private var angle: Double
         private var hasLanded: Bool
         let pointMass: Double
+
+        var middle: (x: Double, y: Double) {
+            (x.reduce(0, +) / Double(x.count), y.reduce(0, +) / Double(y.count))
+        }
 
         init(_ piece: MergePiece, isSettling: Bool) {
             radius = piece.radius
@@ -142,10 +214,20 @@ enum MergeLiquid {
             }
         }
 
+        /// Moves the blob without changing its speed.
+        mutating func shift(_ right: Double, _ down: Double) {
+            for i in x.indices {
+                x[i] += right
+                oldX[i] += right
+                y[i] += down
+                oldY[i] += down
+            }
+        }
+
         /// Keeps the blob together: evenly spaced points, a smooth edge and the same volume.
         mutating func hold(firmness: Double) {
             let count = x.count
-            let (middleX, middleY) = (x.reduce(0, +) / Double(count), y.reduce(0, +) / Double(count))
+            let (middleX, middleY) = middle
 
             // The firmer it is, the more it wants to be round. So does one that's been pulled
             // too long or folded over itself, however soft it is.
