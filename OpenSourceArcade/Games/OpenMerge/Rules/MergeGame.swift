@@ -39,6 +39,19 @@ struct MergeGame: Codable, Equatable {
 
     var canDrop: Bool { !isOver && wait <= 0 }
 
+    /// Whether a piece can be dropped here. Quick drops don't wait for the usual time between
+    /// drops, only for the last piece to get out of the way.
+    func canDrop(near x: Double, in world: MergeWorld, quickly: Bool) -> Bool {
+        if canDrop { return true }
+        guard quickly, !isOver else { return false }
+        let radius = MergePiece.radius(ofLevel: current)
+        let (x, y) = (dropPosition(near: x, in: world), Self.dropHeight(ofLevel: current))
+        return pieces.allSatisfy { piece in
+            let (dx, dy, gap) = (piece.x - x, piece.y - y, piece.radius + radius)
+            return dx * dx + dy * dy > gap * gap
+        }
+    }
+
     /// Whether everything has stopped, so there's nothing to animate.
     var isStill: Bool {
         isOver || wait <= 0 && pieces.allSatisfy {
@@ -62,18 +75,19 @@ struct MergeGame: Codable, Equatable {
 
     @discardableResult
     mutating func drop(
-        at x: Double, in world: MergeWorld = MergeWorld(), style: DealStyle = .random, best: Int = 0
+        at x: Double, in world: MergeWorld = MergeWorld(), style: DealStyle = .random, best: Int = 0,
+        quickly: Bool = false
     ) -> Bool {
         var random = SystemRandomNumberGenerator()
-        return drop(at: x, in: world, style: style, best: best, using: &random)
+        return drop(at: x, in: world, style: style, best: best, quickly: quickly, using: &random)
     }
 
     @discardableResult
     mutating func drop(
         at x: Double, in world: MergeWorld = MergeWorld(), style: DealStyle = .random, best: Int = 0,
-        using random: inout some RandomNumberGenerator
+        quickly: Bool = false, using random: inout some RandomNumberGenerator
     ) -> Bool {
-        guard canDrop else { return false }
+        guard canDrop(near: x, in: world, quickly: quickly) else { return false }
         drops += 1
         pieces.append(MergePiece(
             id: (pieces.map(\.id).max() ?? 0) + 1, level: current,

@@ -71,7 +71,10 @@ struct ResultCard: View {
         }
         .padding(20)
         .background(theme.background.opacity(0.95), in: .rect(cornerRadius: 24))
-        .transition(.scale(scale: 0.8).combined(with: .opacity).animation(.easeOut(duration: 0.25).delay(0.6)))
+        .transition(Motion.isMinimal
+            ? .identity
+            // Leaves a moment to see how the board ended.
+            : .scale(scale: 0.8).combined(with: .opacity).animation(.easeOut(duration: 0.25).delay(0.6)))
     }
 }
 

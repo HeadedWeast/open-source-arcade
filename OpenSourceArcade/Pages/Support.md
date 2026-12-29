@@ -8,7 +8,11 @@ To report a problem, ask a question or suggest an idea, [open an issue on GitHub
 
 ### My game started over
 
-Changing how a game plays starts a new one, so scores stay fair. Themes, room for a video, drag speed and emoji don't. If it was an accident, change the setting back before you close the settings, and your game comes back.
+Changing how a game plays starts a new one, so scores stay fair. Themes, room for a video, animations, drag speed and emoji don't. If it was an accident, change the setting back before you close the settings, and your game comes back.
+
+### Animations slow me down
+
+Turn on **Minimal Animations** in the settings of any game. It applies to all of them. In Merge, pieces then drop as fast as you tap.
 
 ## Blocks
 

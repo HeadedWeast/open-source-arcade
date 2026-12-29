@@ -193,15 +193,20 @@ struct BlocksView: View {
             }
     }
 
-    /// Slides the shape from where it was let go into its cells, then clears full lines.
+    /// Slides the shape from where it was let go into its cells, then clears full lines. With
+    /// minimal animations, both happen at once.
     private func place(slot: Int, at target: Cell, from origin: CGPoint, _ layout: DragLayout) {
         landing = CGSize(
             width: origin.x - layout.boardOrigin.x - CGFloat(target.col) * layout.cellSize,
             height: origin.y - layout.boardOrigin.y - CGFloat(target.row) * layout.cellSize
         )
-        withAnimation(.easeOut(duration: 0.15)) { store.place(slot: slot, at: target) }
+        Motion.animate(.easeOut(duration: 0.15)) { store.place(slot: slot, at: target) }
 
         guard store.fullBoard != nil else { return }
+        guard !Motion.isMinimal else {
+            store.clearFullLines()
+            return
+        }
         let move = store.moves
         Task {
             try? await Task.sleep(for: .seconds(0.2))
@@ -212,6 +217,6 @@ struct BlocksView: View {
     }
 
     private func restart() {
-        withAnimation { store.restart() }
+        Motion.animate { store.restart() }
     }
 }

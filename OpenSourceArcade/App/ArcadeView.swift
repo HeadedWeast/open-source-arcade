@@ -68,7 +68,7 @@ struct ArcadeView: View {
     }
 
     private func show(_ game: Game?) {
-        withAnimation(.easeInOut(duration: 0.2)) { playing = game }
+        Motion.animate(.easeInOut(duration: 0.2)) { playing = game }
     }
 
     /// `nil` until there's a score to show.

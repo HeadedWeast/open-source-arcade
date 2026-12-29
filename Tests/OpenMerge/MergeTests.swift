@@ -299,3 +299,39 @@ func theContainerFitsBelowTheVideo(size: MergeSize, video: VideoSpace) {
     #expect(settings.emoji[0] == "🐙" && settings.emoji[1] == MergeSettings.defaultEmoji[1])
     #expect(MergeSettings.defaultEmoji.allSatisfy { $0.isOneEmoji })
 }
+
+@Test(arguments: [0.0, 0.25, 1.0], [0.1, 0.5, 1.0])
+func quickDropsKeepEveryPiece(rigidity: Double, gravity: Double) {
+    var settings = MergeSettings()
+    settings.rigidity = rigidity
+    settings.gravity = gravity
+    let world = settings.world
+    var game = MergeGame()
+    // Taps all over the container, faster than pieces usually drop.
+    var taps = (0..<12).map { world.width * [0.2, 0.8, 0.5][$0 % 3] }
+    var steps = 0
+    while let x = taps.first, steps < 6000 {
+        if game.drop(at: x, in: world, quickly: true) { taps.removeFirst() } else { game.step(in: world) }
+        steps += 1
+    }
+    #expect(taps.isEmpty && game.drops == 12)
+    for _ in 0..<400 { game.step(in: world) }
+    #expect(game.pieces.count + game.merges == 12)
+    #expect(game.pieces.allSatisfy { $0.x > 0 && $0.x < world.width && $0.y < world.height && $0.y.isFinite })
+}
+
+@Test func quickDropsOnlyWaitForRoom() {
+    let world = MergeWorld()
+    var game = MergeGame()
+    game.drop(at: 10, in: world, quickly: true)
+    // The other side is free at once, but the same spot isn't.
+    #expect(game.canDrop(near: world.width - 10, in: world, quickly: true))
+    #expect(!game.canDrop(near: 10, in: world, quickly: true))
+    #expect(!game.canDrop(near: world.width - 10, in: world, quickly: false))
+    var steps = 0
+    while !game.canDrop(near: 10, in: world, quickly: true), steps < 1000 {
+        game.step(in: world)
+        steps += 1
+    }
+    #expect(Double(steps) * MergePhysics.step < MergeGame.timeBetweenDrops)
+}

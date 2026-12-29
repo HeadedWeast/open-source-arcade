@@ -7,7 +7,7 @@ struct NetworkSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                NewGameNote(exceptions: "Room for a video and the theme")
+                NewGameNote(exceptions: "Room for a video, animations and the theme")
                 ConfigsSection(settings: $store.config)
 
                 Section {
@@ -31,6 +31,7 @@ struct NetworkSettingsView: View {
                 }
 
                 VideoSection()
+                MotionSection()
 
                 Section("Theme") {
                     ThemePicker()

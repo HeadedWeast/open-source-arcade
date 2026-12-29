@@ -128,13 +128,19 @@ clock stops while settings are open or you're in another app.
 
 Changing how a game plays starts a new one, in every game. If you change the settings back
 before closing them, your game comes back. Settings that only change how a game looks or
-feels to control, such as themes, room for a video, drag speed and emoji, don't affect it.
+feels to control, such as themes, room for a video, animations, drag speed and emoji, don't affect it.
 
 ## Configs
 
 A config is all of a game's settings together, with a name. In a game's settings, open
 **Configs** to save yours, share one as a file, or import one from the Files app. Each
-game comes with Weast's Config. Themes aren't included.
+game comes with Weast's Config. Themes and animations aren't included.
+
+## Minimal animations
+
+Turn on **Minimal Animations** in any game's settings or on the home screen, and it applies
+everywhere. Shapes, tiles and cables move at once, and finished boards don't wait to show the
+result. In Merge, pieces drop as fast as you tap, and still fall and roll as usual.
 
 ## Themes
 

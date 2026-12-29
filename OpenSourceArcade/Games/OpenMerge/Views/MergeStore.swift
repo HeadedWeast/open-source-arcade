@@ -25,8 +25,13 @@ final class MergeStore: ObservableObject {
     /// When the pieces last moved, and time that's passed since but wasn't a whole step.
     private var lastMoved: Date?
     private var leftover = 0.0
-    /// Where to drop the next piece, if the player let go just before it was ready.
-    private var early: Double?
+    /// Where to drop the next pieces, if the player let go before they were ready.
+    private var early: [Double] = []
+    /// The most drops to remember with minimal animations. Otherwise it's only the last one.
+    private static let mostEarly = 8
+
+    /// Whether pieces drop as fast as the player taps.
+    private var isQuick: Bool { defaults.bool(forKey: Motion.settingKey) }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -64,7 +69,7 @@ final class MergeStore: ObservableObject {
                     before = old
                 }
                 best = max(game.score, defaults.integer(forKey: Self.bestKey(newValue)))
-                early = nil
+                early = []
                 lastMoved = nil
             }
             current = newValue
@@ -92,14 +97,25 @@ final class MergeStore: ObservableObject {
     }
 
     func drop(at x: Double) {
-        guard game.canDrop else {
-            early = x
-            return
-        }
-        early = nil
-        game.drop(at: x, in: current.world, style: current.style, best: best)
-        lastMoved = nil
+        let wasStill = game.isStill
+        early = isQuick ? Array((early + [x]).prefix(Self.mostEarly)) : [x]
+        guard dropEarly() else { return }
+        // Nothing may have been moving, so the time since then doesn't count.
+        if wasStill { lastMoved = nil }
         save()
+    }
+
+    /// Drops as many of the pieces that the player has let go of as it can, in order.
+    /// - Returns: whether any were dropped.
+    @discardableResult
+    private func dropEarly() -> Bool {
+        var hasDropped = false
+        while let x = early.first,
+              game.drop(at: x, in: current.world, style: current.style, best: best, quickly: isQuick) {
+            early.removeFirst()
+            hasDropped = true
+        }
+        return hasDropped
     }
 
     /// Moves the pieces up to this moment. Called for every frame while they're moving.
@@ -118,14 +134,13 @@ final class MergeStore: ObservableObject {
         let isFinished = game.isOver || game.isStill
         self.game = game
         if game.score > best { best = game.score }
-        if isFinished { save() }
-        if let early, game.canDrop { drop(at: early) }
+        if dropEarly() || isFinished { save() }
     }
 
     func restart() {
         game = MergeGame()
         lastMoved = nil
-        early = nil
+        early = []
         save()
     }
 

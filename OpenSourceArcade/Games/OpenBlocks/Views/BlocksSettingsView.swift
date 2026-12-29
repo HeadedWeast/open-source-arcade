@@ -9,7 +9,7 @@ struct BlocksSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                NewGameNote(exceptions: "Room for a video, drag speed and the theme")
+                NewGameNote(exceptions: "Room for a video, animations, drag speed and the theme")
                 ConfigsSection(settings: $store.config)
 
                 Section {
@@ -47,6 +47,7 @@ struct BlocksSettingsView: View {
                 }
 
                 VideoSection()
+                MotionSection()
 
                 SliderSection(
                     title: "Drag speed", value: $dragSpeed,

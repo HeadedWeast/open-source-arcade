@@ -184,7 +184,7 @@ struct MinesView: View {
     }
 
     private func play(_ tile: Int, flag: Bool) {
-        withAnimation(.easeOut(duration: 0.12)) {
+        Motion.animate(.easeOut(duration: 0.12)) {
             // Open tiles can't be flagged, so touching one always opens its neighbors.
             if flag, !store.game.opened.contains(tile) { store.toggleFlag(tile) } else { store.open(tile) }
         }
@@ -200,6 +200,6 @@ struct MinesView: View {
     }
 
     private func restart() {
-        withAnimation(.easeInOut(duration: 0.2)) { store.restart() }
+        Motion.animate(.easeInOut(duration: 0.2)) { store.restart() }
     }
 }

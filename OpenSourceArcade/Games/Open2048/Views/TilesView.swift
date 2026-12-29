@@ -6,6 +6,7 @@ struct TilesView: View {
     let goHome: () -> Void
     @Environment(\.theme) private var theme
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
+    @AppStorage(Motion.settingKey) private var isMinimal = false
     /// Where the finger went down for the last swipe, so each one only counts once.
     @State private var lastSwipe: CGPoint?
     @State private var message: String?
@@ -64,9 +65,9 @@ struct TilesView: View {
         }
         .task(id: store.goals) {
             guard store.goals > 0 else { return }
-            withAnimation { message = "You made \(Tile.value(ofLevel: store.game.highestLevel))!" }
+            Motion.animate { message = "You made \(Tile.value(ofLevel: store.game.highestLevel))!" }
             try? await Task.sleep(for: .seconds(2))
-            withAnimation { message = nil }
+            Motion.animate { message = nil }
         }
     }
 
@@ -112,7 +113,7 @@ struct TilesView: View {
             ForEach(store.tiles) { tile in
                 TileView(level: tile.level, size: cell)
                     // A tile that has just doubled gives a little pop.
-                    .phaseAnimator([1, 1.12], trigger: tile.level) { view, scale in
+                    .phaseAnimator(isMinimal ? [1] : [1, 1.12], trigger: tile.level) { view, scale in
                         view.scaleEffect(scale)
                     } animation: { _ in .easeOut(duration: 0.08) }
                     .offset(x: CGFloat(tile.col) * cell, y: CGFloat(tile.row) * cell)
@@ -163,9 +164,14 @@ struct TilesView: View {
             .onEnded { _ in lastSwipe = nil }
     }
 
-    /// Slides the tiles, then merges the ones that met and adds new ones.
+    /// Slides the tiles, then merges the ones that met and adds new ones. With minimal
+    /// animations, it goes straight to the result.
     private func slide(_ direction: Direction) {
         guard !store.game.isOver else { return }
+        guard !isMinimal else {
+            if store.slide(direction) { store.settle() }
+            return
+        }
         let hasMoved = withAnimation(.easeOut(duration: 0.1)) { store.slide(direction) }
         guard hasMoved else { return }
         let move = store.moves
@@ -178,6 +184,6 @@ struct TilesView: View {
     }
 
     private func restart() {
-        withAnimation { store.restart() }
+        Motion.animate { store.restart() }
     }
 }

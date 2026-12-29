@@ -110,7 +110,7 @@ struct NetworkView: View {
                     LongPressGesture(minimumDuration: 0.35)
                         .onEnded { _ in store.toggleLock(tile) }
                         .exclusively(before: TapGesture().onEnded {
-                            withAnimation(.easeOut(duration: 0.15)) { store.turn(tile) }
+                            Motion.animate(.easeOut(duration: 0.15)) { store.turn(tile) }
                         })
                 )
             }
@@ -152,6 +152,6 @@ struct NetworkView: View {
     }
 
     private func restart() {
-        withAnimation(.easeInOut(duration: 0.2)) { store.restart() }
+        Motion.animate(.easeInOut(duration: 0.2)) { store.restart() }
     }
 }

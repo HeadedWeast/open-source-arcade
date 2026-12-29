@@ -7,6 +7,7 @@ struct MergeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
+    @AppStorage(Motion.settingKey) private var isMinimal = false
     /// Where the next piece will drop, as a share of the container's width.
     @State private var aim = 0.5
     @State private var showingSettings = false
@@ -198,7 +199,7 @@ struct MergeView: View {
             }
         }
 
-        if game.canDrop {
+        if game.canDrop || isMinimal && !game.isOver {
             let x = game.dropPosition(near: aim * world.width, in: world)
             let y = MergeGame.dropHeight(ofLevel: game.current)
             var guide = Path()
@@ -291,6 +292,6 @@ struct MergeView: View {
     }
 
     private func restart() {
-        withAnimation { store.restart() }
+        Motion.animate { store.restart() }
     }
 }

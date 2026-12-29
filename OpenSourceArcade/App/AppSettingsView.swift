@@ -11,6 +11,7 @@ struct AppSettingsView: View {
                     ThemePicker()
                         .listRowInsets(EdgeInsets())
                 }
+                MotionSection()
                 AboutSection()
             }
             .formStyle(.grouped)
