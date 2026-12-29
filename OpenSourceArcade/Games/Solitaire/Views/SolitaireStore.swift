@@ -1,5 +1,20 @@
 import SwiftUI
 
+/// What the solver has to say about a game.
+enum SolitaireAdvice: Equatable {
+    case thinking
+    /// With moves that win.
+    case winnable([SolitaireMove])
+    /// It can't be won, or no way was found if that isn't certain. `goBack` is how many moves to
+    /// undo to get back to where it could be, if there's such a place.
+    case stuck(isCertain: Bool, goBack: Int?)
+
+    var isLost: Bool {
+        if case .stuck(isCertain: true, _) = self { return true }
+        return false
+    }
+}
+
 /// Holds the current game. Each number of cards per draw, and each kind of deal, has its own
 /// best time.
 @MainActor
@@ -7,6 +22,9 @@ final class SolitaireStore: ObservableObject {
     @Published private(set) var game: SolitaireGame
     /// In seconds, or 0 if there isn't one yet.
     @Published private(set) var best: Int
+    @Published private(set) var advice = SolitaireAdvice.thinking
+    /// Goes up whenever the cards change.
+    @Published private(set) var turn = 0
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
@@ -53,6 +71,7 @@ final class SolitaireStore: ObservableObject {
             game = SolitaireGame(drawCount: drawCount, isWinnable: isWinnable)
             before = old
         }
+        changed()
         best = defaults.integer(forKey: Self.key("best", drawCount, isWinnable))
         defaults.set(drawCount, forKey: Self.drawCountKey)
         defaults.set(!isWinnable, forKey: Self.anyDealKey)
@@ -81,14 +100,39 @@ final class SolitaireStore: ObservableObject {
 
     func make(_ move: SolitaireMove) {
         guard game.make(move) else { return }
+        switch advice {
+        case .winnable(let moves) where moves.first == move: changed(.winnable(Array(moves.dropFirst())))
+        // Once it's lost, it stays lost.
+        case .stuck(isCertain: true, let goBack): changed(.stuck(isCertain: true, goBack: goBack.map { $0 + 1 }))
+        default: changed()
+        }
         // A win in under a second still counts.
         if game.isWon { best = best == 0 ? max(1, game.seconds) : min(best, max(1, game.seconds)) }
         save()
     }
 
-    func undo() {
-        game.undo()
+    func undo(_ count: Int = 1) {
+        game.undo(count)
+        changed()
         save()
+    }
+
+    private func changed(_ advice: SolitaireAdvice = .thinking) {
+        self.advice = advice
+        turn += 1
+    }
+
+    /// Works out whether the game can still be won, unless that's known. Stops if it's cancelled.
+    func think() async {
+        guard advice == .thinking, !game.isWon else { return }
+        let (game, turn) = (game, turn)
+        let work = Task.detached(priority: .userInitiated) { () -> SolitaireAdvice in
+            let outlook = SolitaireSolver.outlook(of: game.table) { Task.isCancelled }
+            if case .winnable(let moves) = outlook { return .winnable(moves) }
+            return .stuck(isCertain: outlook == .lost, goBack: game.movesSinceWinnable { Task.isCancelled })
+        }
+        let advice = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+        if !Task.isCancelled, turn == self.turn { self.advice = advice }
     }
 
     /// Called every second while the table is on screen.
@@ -100,6 +144,7 @@ final class SolitaireStore: ObservableObject {
     /// - Parameter sameDeal: whether to play the same cards again.
     func restart(sameDeal: Bool = false) {
         game = sameDeal ? game.restarted : SolitaireGame(drawCount: drawCount, isWinnable: isWinnable)
+        changed()
         save()
     }
 

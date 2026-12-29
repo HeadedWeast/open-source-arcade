@@ -14,6 +14,10 @@ struct SolitaireView: View {
     /// The cards that moved last. They pass over the others.
     @State private var raised: Set<Card> = []
     @State private var isFinishing = false
+    @State private var hint: SolitaireMove?
+    /// Whether to show a hint as soon as there is one.
+    @State private var isWaitingForHint = false
+    @State private var showingWarning = false
     @State private var showingSettings = false
     @State private var confirmingRestart = false
 
@@ -51,6 +55,8 @@ struct SolitaireView: View {
                         Spacer(minLength: 0)
                         undoButton
                         Spacer(minLength: 0)
+                        hintButton
+                        Spacer(minLength: 0)
                         settingsButton
                         Spacer(minLength: 0)
                         restartButton
@@ -69,6 +75,23 @@ struct SolitaireView: View {
             while isTiming, (try? await Task.sleep(for: .seconds(1))) != nil { store.tick() }
         }
         .task(id: isFinishing) { await finish() }
+        .task(id: isFinishing ? -1 : store.turn) { if !isFinishing { await store.think() } }
+        .onChange(of: store.turn) {
+            hint = nil
+            isWaitingForHint = false
+        }
+        .onChange(of: store.advice) { old, new in
+            Motion.animate(.easeOut(duration: 0.2)) {
+                if isWaitingForHint, new != .thinking { showHint() }
+                if case .stuck = new {
+                    // Only once, if they choose to keep playing.
+                    if new.isLost, !old.isLost { showingWarning = true }
+                } else {
+                    showingWarning = false
+                }
+            }
+        }
+        .sensoryFeedback(trigger: store.advice.isLost) { _, isLost in isLost ? .warning : nil }
         .onChange(of: isTouching) {
             // Something else, such as a call, can interrupt a drag.
             if !isTouching, !dragged.isEmpty { Motion.animate(Self.move) { letGo() } }
@@ -110,6 +133,17 @@ struct SolitaireView: View {
             .disabled(!canUndo)
     }
 
+    /// Turns into a warning sign when the game can't be won.
+    private var hintButton: some View {
+        let isLost = store.advice.isLost
+        let icon = isLost ? "exclamationmark.triangle.fill" : isWaitingForHint ? "ellipsis" : "lightbulb.fill"
+        return IconButton(icon: icon, label: isLost ? "Can't be won" : "Hint") {
+            Motion.animate(.easeOut(duration: 0.2)) { showHint() }
+        }
+        .disabled(store.game.isWon || isFinishing)
+        .opacity(store.game.isWon ? 0.35 : 1)
+    }
+
     private var canUndo: Bool { store.game.canUndo && !isFinishing }
 
     private var settingsButton: some View {
@@ -130,7 +164,10 @@ struct SolitaireView: View {
     private var sideColumn: some View {
         VStack(spacing: 4) {
             Spacer(minLength: 0)
-            undoButton
+            HStack(spacing: 14) {
+                undoButton
+                hintButton
+            }
             HStack(spacing: 0) {
                 homeButton
                 Spacer(minLength: 0)
@@ -192,11 +229,16 @@ struct SolitaireView: View {
                 card(placed, layout)
             }
             stockButton(layout)
+            if let hint { marks(for: hint, layout) }
         }
         .frame(width: layout.tableSize.width, height: layout.tableSize.height, alignment: .topLeading)
         .allowsHitTesting(!store.game.isWon && !isFinishing)
         .overlay(alignment: .bottom) {
-            if store.game.table.canFinishItself, !isFinishing { finishButton }
+            if store.game.table.canFinishItself, !isFinishing {
+                finishButton
+            } else if showingWarning, case .stuck(let isCertain, let goBack) = store.advice {
+                warning(isCertain: isCertain, goBack: goBack)
+            }
         }
         .overlay {
             if store.game.isWon {
@@ -271,7 +313,83 @@ struct SolitaireView: View {
         .transition(.opacity)
     }
 
+    /// A line around the cards to move, and a dashed one around where they go.
+    private func marks(for hint: SolitaireMove, _ layout: SolitaireLayout) -> some View {
+        let table = store.game.table
+        let from = layout.area(ofTop: hint.count, of: hint.from, in: table)
+        let card = table.cards(in: hint.from).suffix(hint.count).first
+        return ZStack(alignment: .topLeading) {
+            mark(from, StrokeStyle(lineWidth: 3))
+            if hint != .draw {
+                mark(layout.area(ofTop: 1, of: hint.to, in: table), StrokeStyle(lineWidth: 3, dash: [6, 4]))
+            }
+        }
+        .allowsHitTesting(false)
+        .zIndex(1600)
+        .transition(.opacity)
+        .accessibilityElement()
+        .accessibilityLabel(hint == .draw ? "Hint: draw" : "Hint: move the \(card?.name ?? "card")")
+    }
+
+    private func mark(_ area: CGRect, _ style: StrokeStyle) -> some View {
+        let isGrey = theme.block(1) == Theme.dark.block(1)
+        return RoundedRectangle(cornerRadius: 9, style: .continuous)
+            .stroke(isGrey ? theme.text : theme.isDark ? theme.block(0).lighter : theme.block(4), style: style)
+            .frame(width: area.width + 3, height: area.height + 3)
+            .offset(x: area.minX - 1.5, y: area.minY - 1.5)
+    }
+
+    private func warning(isCertain: Bool, goBack: Int?) -> some View {
+        VStack(spacing: 10) {
+            Text(!isCertain ? "No way to win was found from here, but there may be one."
+                : goBack == nil ? "This deal can't be won." : "This deal can't be won from here.")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                if let goBack {
+                    warningButton(goBack == 1 ? "Go Back 1 Move" : "Go Back \(goBack) Moves", isMain: true) {
+                        raised = []
+                        Motion.animate(Self.move) { store.undo(goBack) }
+                    }
+                } else if isCertain {
+                    warningButton("New Game", isMain: true) { restart() }
+                }
+                warningButton("Keep Playing", isMain: false) {
+                    Motion.animate(.easeOut(duration: 0.2)) { showingWarning = false }
+                }
+            }
+        }
+        .padding(16)
+        .background(theme.board, in: .rect(cornerRadius: 22))
+        .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(theme.text.opacity(0.25), lineWidth: 1) }
+        .padding(.horizontal, 16)
+        .transition(.opacity)
+    }
+
+    private func warningButton(_ title: String, isMain: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(isMain ? theme.background : theme.text)
+                .padding(.horizontal, 16)
+                .frame(height: 44)
+                .background(isMain ? theme.text : theme.emptyCell, in: .capsule)
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: Playing
+
+    private func showHint() {
+        isWaitingForHint = false
+        switch store.advice {
+        case .thinking: isWaitingForHint = true
+        case .winnable(let moves): hint = moves.first
+        case .stuck: showingWarning = true
+        }
+    }
 
     private func drag(_ placed: Placed, _ layout: SolitaireLayout) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)

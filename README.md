@@ -135,10 +135,13 @@ clock stops while settings are open or you're in another app.
 - Tap a card to send it to the best place, or drag it. You can move several at once.
 - Tap the pile at the top right for more cards. When it runs out, tap it again to go back
   through them, as often as you like.
+- Tap the light bulb for a hint. It marks a card to move, and where to put it.
 - Undo goes back as far as you want. Once every card is face up, **Finish** plays the rest.
 
 With **Always Winnable**, the app plays each deal through before you see it, to make sure that
-it can be won. You can still get stuck, but undo or restarting the deal gives you another go.
+it can be won. A wrong move can still ruin it, so the app keeps checking as you play. When there's
+no way to win anymore, it warns you, and offers to go back to just before the wrong move. The
+warning only comes when it's certain, so now and then a lost game goes unnoticed for a few moves.
 In Settings, choose whether to draw 1 card at a time or 3, and **Room for a video**, as in
 Blocks. Each combination has its own best time.
 

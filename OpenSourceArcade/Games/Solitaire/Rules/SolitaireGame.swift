@@ -45,10 +45,10 @@ struct SolitaireGame: Equatable {
         return true
     }
 
-    mutating func undo() {
-        guard canUndo else { return }
+    mutating func undo(_ count: Int = 1) {
+        guard canUndo, count > 0 else { return }
         // Quick enough even after hundreds of moves.
-        let earlier = moves.dropLast()
+        let earlier = moves.dropLast(count)
         let seconds = seconds
         self = restarted
         for move in earlier { make(move) }
@@ -58,6 +58,31 @@ struct SolitaireGame: Equatable {
     /// Called every second while it's being played.
     mutating func tick() {
         if hasStarted, !isWon { seconds += 1 }
+    }
+
+    /// How many moves to undo to get back to where it could still be won, or `nil` if it never
+    /// could, as far as the solver can tell. Call it in the background when a game is stuck.
+    func movesSinceWinnable(isCancelled: () -> Bool = { false }) -> Int? {
+        func canWin(undoing count: Int) -> Bool {
+            var game = self
+            game.undo(count)
+            if case .winnable = SolitaireSolver.quickOutlook(of: game.table, isCancelled: isCancelled) { return true }
+            return false
+        }
+        guard !moves.isEmpty else { return nil }
+        // The wrong turn was probably a recent one, so look further and further back.
+        var (stuck, back) = (0, 1)
+        while !canWin(undoing: back) {
+            if back == moves.count || isCancelled() { return nil }
+            stuck = back
+            back = min(back * 2, moves.count)
+        }
+        // Then narrow it down. Once a game can't be won, it stays that way.
+        while back - stuck > 1 {
+            let middle = (stuck + back) / 2
+            if canWin(undoing: middle) { back = middle } else { stuck = middle }
+        }
+        return back
     }
 
     /// The same deal from the start.

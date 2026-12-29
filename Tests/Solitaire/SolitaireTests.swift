@@ -154,3 +154,46 @@ func theLongestColumnFits(size: CGSize, video: VideoSpace) {
     let controls = video.isTall ? 0 : BoardLayout.controlsHeight
     #expect(layout.videoSize.height + layout.tableSize.height + controls + 2 * BoardLayout.gap <= size.height + 0.01)
 }
+
+@Test func aLostGameIsNoticed() {
+    // Every ace is under a queen that can't go anywhere.
+    let queen = Card(rank: 12, .spades)
+    let game = table([Card.all.filter { $0 != queen } + [queen]], hidden: [51, 0, 0, 0, 0, 0, 0])
+    #expect(SolitaireSolver.outlook(of: game) == .lost)
+}
+
+@Test(arguments: [1, 3]) func hintsWinFromAnywhereThatCanBeWon(count: Int) {
+    var game = SolitaireGame(drawCount: count)
+    // Wanders off a little first.
+    for _ in 0..<6 {
+        let moves = (0..<7).compactMap { game.table.bestMove(from: .column($0), count: 1) } + [.draw]
+        game.make(moves.randomElement()!)
+    }
+    guard case .winnable(let moves) = SolitaireSolver.outlook(of: game.table) else { return }
+    for move in moves {
+        let isAllowed = game.make(move)
+        #expect(isAllowed)
+    }
+    #expect(game.isWon)
+}
+
+@Test func goingBackLeadsToAWinnableGame() throws {
+    for _ in 0..<3 {
+        var game = SolitaireGame(drawCount: 3)
+        // Plays without thinking until there's no quick way to win.
+        while !game.isWon, game.moves.count < 80, case .winnable = SolitaireSolver.quickOutlook(of: game.table) {
+            let moves = (0..<7).compactMap { game.table.bestMove(from: .column($0), count: 1) }
+            game.make(game.moves.count % 3 == 0 ? .draw : moves.randomElement() ?? .draw)
+        }
+        if game.isWon { continue }
+        guard case .unsure = SolitaireSolver.quickOutlook(of: game.table) else { continue }
+        let back = try #require(game.movesSinceWinnable())
+        let count = game.moves.count
+        game.undo(back)
+        #expect(back >= 1 && game.moves.count == count - back)
+        guard case .winnable = SolitaireSolver.outlook(of: game.table) else {
+            Issue.record("still can't be won")
+            continue
+        }
+    }
+}

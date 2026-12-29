@@ -88,7 +88,11 @@ Turn on **No Guessing** in the game's settings. Then every board can be finished
 
 ### I'm stuck
 
-Undo as far back as you like, or tap the new game button and choose **Restart This Deal**. With **Always Winnable** on, there's a way to win every deal from the start, but not from every position you can get into.
+Tap the light bulb for a hint. If the deal can't be won from where you are, a warning offers to go back to where it could. You can also undo as far back as you like, or tap the new game button and choose **Restart This Deal**. With **Always Winnable** on, there's a way to win every deal from the start, but not from every position you can get into.
+
+### It says it can't find a way to win
+
+Some positions have too many possibilities to check them all. There may still be a way, so you can keep playing or go back to where there was one for sure.
 
 ### A card won't move
 

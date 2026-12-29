@@ -47,6 +47,13 @@ struct SolitaireLayout {
         return area
     }
 
+    /// Around the top cards of a pile, or its slot if there are none.
+    func area(ofTop count: Int, of pile: Pile, in table: SolitaireTable) -> CGRect {
+        let corners = corners(of: pile, in: table).suffix(count)
+        guard let first = corners.first, let last = corners.last else { return slot(pile) }
+        return CGRect(origin: first, size: cardSize).union(CGRect(origin: last, size: cardSize))
+    }
+
     /// Where each card of a pile is, from the bottom one to the top one.
     func corners(of pile: Pile, in table: SolitaireTable) -> [CGPoint] {
         let slot = slot(pile)
