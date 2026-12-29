@@ -10,7 +10,7 @@ To report a problem, ask a question or suggest an idea, [open an issue on GitHub
 
 Changing how a game plays starts a new one, so scores stay fair. Themes, room for a video, drag speed and emoji don't. If it was an accident, change the setting back before you close the settings, and your game comes back.
 
-## Open Blocks
+## Blocks
 
 ### I can't reach part of the grid
 
@@ -28,7 +28,7 @@ Each grid size, and each choice under **Which pieces you get**, has its own best
 
 Every set can be solved when you get it, but the order and the spots you choose matter. The exception is Random with one piece at a time.
 
-## Open Merge
+## Merge
 
 ### Two matching pieces didn't merge
 
@@ -42,7 +42,7 @@ The game ends when a piece stays above the top of the container for more than a 
 
 Each container size, and each choice under **Which pieces you get**, has its own best score. Switch back to see the other one.
 
-## Open 2048
+## 2048
 
 ### A swipe did nothing
 
@@ -56,7 +56,7 @@ Each tile can merge once per swipe, so 2, 2 and 4 become 4 and 4. Swipe again to
 
 Each grid size, and each choice under **New tiles per swipe**, has its own best score. Switch back to see the other one.
 
-## Open Network
+## Network
 
 ### A tile won't turn
 
@@ -66,6 +66,16 @@ It may be locked, which shows as a small lock in its corner. Touch and hold it t
 
 Look for a cable that isn't lit. Every tile has to be connected to the server, not only the computers.
 
+## Mines
+
+### A tile won't open
+
+It may have a flag on it. Touch and hold it to take the flag off. If the flag button is on, tap it instead.
+
+### I had to guess
+
+Turn on **No Guessing** in the game's settings. Then every board can be finished by logic, though some take careful comparing of two numbers that share tiles.
+
 ## Configs
 
 ### I can't import a config
@@ -74,7 +84,7 @@ Save the file to the Files app first. Then open that game's settings, go to **Co
 
 ### Using a config changed my settings
 
-A config replaces all of the game's settings, and in Open Blocks your own pieces too. It can also start a new game. If you chose to save yours first, they're in the list as **My Settings**.
+A config replaces all of the game's settings, and in Blocks your own pieces too. It can also start a new game. If you chose to save yours first, they're in the list as **My Settings**.
 
 ## Everything else
 

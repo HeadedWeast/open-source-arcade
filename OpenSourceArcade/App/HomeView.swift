@@ -67,6 +67,7 @@ struct HomeView: View {
         case .merge: MergePicture()
         case .tiles: TilesPicture()
         case .network: NetworkPicture()
+        case .mines: MinesPicture()
         }
     }
 }

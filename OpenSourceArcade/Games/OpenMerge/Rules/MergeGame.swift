@@ -1,4 +1,4 @@
-/// The rules of Open Merge: pieces drop into a container, and two of the same size
+/// The rules of Merge: pieces drop into a container, and two of the same size
 /// that touch become one of the next size up.
 struct MergeGame: Codable, Equatable {
     /// The game ends when a piece stays above this line. Pieces are dropped from there.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Holds the current game of Open Merge, and keeps it moving. Each container size and
+/// Holds the current game of Merge, and keeps it moving. Each container size and
 /// style has its own best score.
 @MainActor
 final class MergeStore: ObservableObject {

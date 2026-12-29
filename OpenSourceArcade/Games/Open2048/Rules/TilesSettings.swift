@@ -1,7 +1,7 @@
-/// The settings of Open 2048 that a config holds.
+/// The settings of 2048 that a config holds.
 struct TilesSettings: GameSettings {
     static let gameID = "open-2048"
-    static let gameName = "Open 2048"
+    static let gameName = "2048"
 
     var gridSize = TilesGame.defaultSize
     var newTiles = TilesGame.defaultNewTiles

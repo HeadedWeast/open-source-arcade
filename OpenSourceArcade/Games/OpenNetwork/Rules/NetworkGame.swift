@@ -1,4 +1,4 @@
-/// The rules of Open Network: turn the tiles until every computer is connected to the server.
+/// The rules of Network: turn the tiles until every computer is connected to the server.
 ///
 /// A puzzle starts as a finished network that reaches every tile without any loops, and then
 /// its tiles are turned at random.

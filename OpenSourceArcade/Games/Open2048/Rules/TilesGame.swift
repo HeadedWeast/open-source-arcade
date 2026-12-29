@@ -1,4 +1,4 @@
-/// The rules of Open 2048: every tile slides as far as it can, and two of the same
+/// The rules of 2048: every tile slides as far as it can, and two of the same
 /// that meet become one worth twice as much.
 struct TilesGame: Codable, Equatable {
     static let sizes = 4...10

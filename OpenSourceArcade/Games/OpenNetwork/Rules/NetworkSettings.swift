@@ -1,7 +1,7 @@
-/// The settings of Open Network that a config holds.
+/// The settings of Network that a config holds.
 struct NetworkSettings: GameSettings {
     static let gameID = "open-network"
-    static let gameName = "Open Network"
+    static let gameName = "Network"
 
     var gridSize = NetworkGame.defaultSize
     var wraps = false

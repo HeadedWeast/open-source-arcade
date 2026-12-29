@@ -11,7 +11,7 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     let oneBack = try GameConfig<BlocksSettings>(file: one.file)
     #expect(oneBack.settings == blocks && oneBack.name == one.name)
     #expect(oneBack.id != one.id)
-    #expect(one.fileName == "Five- hard-fast (Open Blocks).json")
+    #expect(one.fileName == "Five- hard-fast (Blocks).json")
 
     var merge = MergeSettings.weast
     merge.look = .emoji
@@ -34,6 +34,13 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     network.wraps = true
     let four = GameConfig(name: "Office", settings: network)
     #expect(try GameConfig<NetworkSettings>(file: four.file).settings == network)
+
+    var mines = MinesSettings()
+    mines.gridSize = 14
+    mines.amount = .extreme
+    mines.noGuessing = false
+    let five = GameConfig(name: "Danger", settings: mines)
+    #expect(try GameConfig<MinesSettings>(file: five.file).settings == mines)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -85,6 +92,9 @@ func otherFilesAreRefused(text: String) {
 
     let network = try GameConfig<NetworkSettings>(file: file(#"{"game":"open-network","name":"x","settings":{"gridSize":2,"wraps":"no"}}"#))
     #expect(network.settings == NetworkSettings())
+
+    let mines = try GameConfig<MinesSettings>(file: file(#"{"game":"open-mines","name":"x","settings":{"gridSize":99,"amount":"lots"}}"#))
+    #expect(mines.settings == MinesSettings())
 }
 
 @Test func longNamesAreCut() {

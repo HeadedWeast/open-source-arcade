@@ -6,13 +6,15 @@ enum Game: CaseIterable {
     case merge
     case tiles
     case network
+    case mines
 
     var name: String {
         switch self {
-        case .blocks: "Open Blocks"
-        case .merge: "Open Merge"
-        case .tiles: "Open 2048"
-        case .network: "Open Network"
+        case .blocks: "Blocks"
+        case .merge: "Merge"
+        case .tiles: "2048"
+        case .network: "Network"
+        case .mines: "Mines"
         }
     }
 
@@ -22,6 +24,7 @@ enum Game: CaseIterable {
         case .merge: "Drop pieces, and match them to make bigger ones."
         case .tiles: "Slide the tiles, and match numbers to double them."
         case .network: "Turn the cables to connect every computer."
+        case .mines: "Use the numbers to find every mine."
         }
     }
 }
@@ -36,6 +39,7 @@ struct ArcadeView: View {
     let merge: MergeStore
     @ObservedObject var tiles: TilesStore
     @ObservedObject var network: NetworkStore
+    @ObservedObject var mines: MinesStore
     @State private var playing: Game?
 
     var body: some View {
@@ -55,6 +59,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .network:
                 NetworkView(store: network) { show(nil) }
+                    .transition(.opacity)
+            case .mines:
+                MinesView(store: mines) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -78,6 +85,9 @@ struct ArcadeView: View {
         case .network:
             guard network.solved > 0 else { return nil }
             return "\(network.solved.formatted()) solved on \(network.gridSize)×\(network.gridSize)"
+        case .mines:
+            guard mines.best > 0 else { return nil }
+            return "Best \(MinesView.time(mines.best)) on \(mines.gridSize)×\(mines.gridSize)"
         }
     }
 }

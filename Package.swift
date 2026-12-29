@@ -9,14 +9,16 @@ let package = Package(
     targets: [
         .target(name: "GameRules", path: "OpenSourceArcade", exclude: [
             "App", "Assets.xcassets", "Pages", "PrivacyInfo.xcprivacy", "Games/OpenBlocks/Views", "Games/OpenMerge/Views",
-            "Games/Open2048/Views", "Games/OpenNetwork/Views",
+            "Games/Open2048/Views", "Games/OpenNetwork/Views", "Games/OpenMines/Views",
         ], sources: [
             "Shared", "Games/OpenBlocks/Rules", "Games/OpenMerge/Rules", "Games/Open2048/Rules", "Games/OpenNetwork/Rules",
+            "Games/OpenMines/Rules",
         ]),
         .testTarget(name: "OpenBlocksTests", dependencies: ["GameRules"], path: "Tests/OpenBlocks"),
         .testTarget(name: "OpenMergeTests", dependencies: ["GameRules"], path: "Tests/OpenMerge"),
         .testTarget(name: "Open2048Tests", dependencies: ["GameRules"], path: "Tests/Open2048"),
         .testTarget(name: "OpenNetworkTests", dependencies: ["GameRules"], path: "Tests/OpenNetwork"),
+        .testTarget(name: "OpenMinesTests", dependencies: ["GameRules"], path: "Tests/OpenMines"),
         .testTarget(name: "SharedTests", dependencies: ["GameRules"], path: "Tests/Shared"),
     ]
 )

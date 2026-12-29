@@ -11,10 +11,10 @@ enum MergeMark: String, CaseIterable, Codable {
     func isNumber(forLevel level: Int) -> Bool { self == .numbers || self == .dots && level > 10 }
 }
 
-/// The settings of Open Merge that a config holds.
+/// The settings of Merge that a config holds.
 struct MergeSettings: GameSettings {
     static let gameID = "open-merge"
-    static let gameName = "Open Merge"
+    static let gameName = "Merge"
     /// From a coin to the sun, and then anything goes.
     static let defaultEmoji = [
         "🪙", "🍪", "⚾️", "🍩", "⚽️", "🏀", "🛞", "🌕", "🌎", "🌞",

@@ -3,15 +3,16 @@
 Classic game ideas for iPhone, free and without ads. It's open source, written in
 SwiftUI with no dependencies.
 
-- **Open Blocks**: place shapes on a grid, and fill rows and columns to clear them.
-- **Open Merge**: drop round pieces into a container, and match them to make bigger ones.
-- **Open 2048**: slide numbered tiles, and match them to double them.
-- **Open Network**: turn cables to connect every computer to the server.
+- **Blocks**: place shapes on a grid, and fill rows and columns to clear them.
+- **Merge**: drop round pieces into a container, and match them to make bigger ones.
+- **2048**: slide numbered tiles, and match them to double them.
+- **Network**: turn cables to connect every computer to the server.
+- **Mines**: use the numbers to find every mine.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
 
-## Open Blocks
+## Blocks
 
 ### How to play
 
@@ -62,7 +63,7 @@ only the score behind it. In Settings, choose the shape of your video:
 Pieces move farther than your finger, so the whole grid is easy to reach. **Drag
 speed** in Settings changes how much farther.
 
-## Open Merge
+## Merge
 
 ### How to play
 
@@ -83,9 +84,9 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
 - **Gravity**: how quickly they fall.
 - **Container size** and **Which pieces you get**, which each have their own best
   scores.
-- **Room for a video**, as in Open Blocks.
+- **Room for a video**, as in Blocks.
 
-## Open 2048
+## 2048
 
 - Swipe anywhere to slide every tile as far as it can go that way.
 - Two tiles with the same number that meet become one with double the number. Each tile
@@ -95,10 +96,10 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
 - You can keep going after 2048. The game ends when the grid is full and nothing matches.
 
 Each merge scores the number it makes. In Settings, choose a grid from 4×4 to 10×10, and
-**Room for a video**, as in Open Blocks. Each grid size and number of new tiles has its own
+**Room for a video**, as in Blocks. Each grid size and number of new tiles has its own
 best score.
 
-## Open Network
+## Network
 
 - Tap a tile to turn it a quarter clockwise. Touch and hold to lock one you're sure of, or
   unlock it.
@@ -108,7 +109,20 @@ best score.
 
 Turning the same tile several times in a row is one move, and when you finish you see the
 fewest moves it could take. In Settings, choose a grid from 5×5 to 11×11, whether **Cables
-Wrap Around** to the opposite side, and **Room for a video**, as in Open Blocks.
+Wrap Around** to the opposite side, and **Room for a video**, as in Blocks.
+
+## Mines
+
+- Tap a tile to open it. A number is how many of the tiles around it have mines.
+- Touch and hold to place or remove a flag. The flag button swaps the two, so that a tap
+  places a flag and holding opens.
+- Tap a number that has all of its flags to open the rest of the tiles around it.
+- Open every tile without a mine to win.
+
+Your first tile and the ones around it are always safe. With **No Guessing**, every board can
+be finished by logic. In Settings, choose a grid from 8×8 to 14×14, how many mines there are,
+and **Room for a video**, as in Blocks. Each combination has its own best time, and the
+clock stops while settings are open or you're in another app.
 
 ## Changing settings
 
@@ -154,9 +168,10 @@ swift test
 - `OpenSourceArcade/App`: the home screen, app settings, tips and themes. Add or change themes in `Theme.swift`, and block styles in `BlockView.swift`.
 - `OpenSourceArcade/Games/OpenBlocks`: the rules and the interface. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
-- `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift` for firm pieces, and `MergeLiquid.swift` for soft ones.
-- `OpenSourceArcade/Games/Open2048`: the same for Open 2048. The rules are in `TilesGame.swift`.
-- `OpenSourceArcade/Games/OpenNetwork`: the same for Open Network. Puzzles are made in `NetworkGame.swift`.
+- `OpenSourceArcade/Games/OpenMerge`: the same for Merge. The physics is in `MergePhysics.swift` for firm pieces, and `MergeLiquid.swift` for soft ones.
+- `OpenSourceArcade/Games/Open2048`: the same for 2048. The rules are in `TilesGame.swift`.
+- `OpenSourceArcade/Games/OpenNetwork`: the same for Network. Puzzles are made in `NetworkGame.swift`.
+- `OpenSourceArcade/Games/OpenMines`: the same for Mines. Boards are made and checked in `MinesMaker.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 
@@ -170,8 +185,8 @@ when you press Run in Xcode.
 
 ## Credits
 
-Open 2048 is based on [2048](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli, with
-code and artwork of its own. Open Network is a new take on a puzzle that's been made many
+2048 is based on the [original](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli, with
+code and artwork of its own. Network is a new take on a puzzle that's been made many
 times since the 1990s, such as NetWalk and
 [Net](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) by Simon Tatham.
 

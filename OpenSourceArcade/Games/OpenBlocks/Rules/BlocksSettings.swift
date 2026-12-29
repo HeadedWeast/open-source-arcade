@@ -1,9 +1,9 @@
 import Foundation
 
-/// The settings of Open Blocks that a config holds.
+/// The settings of Blocks that a config holds.
 struct BlocksSettings: GameSettings {
     static let gameID = "open-blocks"
-    static let gameName = "Open Blocks"
+    static let gameName = "Blocks"
     static let mostPieces = 100
 
     var gridSize = Board.defaultSize

@@ -142,26 +142,13 @@ struct NetworkView: View {
         }
     }
 
-    /// Small enough that the finished network can be seen around it.
     private var solvedCard: some View {
         let (moves, fewest) = (store.game.moves, store.game.fewestMoves)
-        return VStack(spacing: 10) {
-            Text("Connected!").font(.system(.title2, design: .rounded).bold())
-            Text(moves <= fewest ? "\(moves) moves, a perfect score" : "\(moves) moves. The fewest is \(fewest).")
-                .font(.subheadline)
-            Button(action: restart) {
-                Text("Next Puzzle")
-                    .font(.headline)
-                    .foregroundStyle(theme.background)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 12)
-                    .background(theme.text, in: .capsule)
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(20)
-        .background(theme.background.opacity(0.95), in: .rect(cornerRadius: 24))
-        .transition(.scale(scale: 0.8).combined(with: .opacity).animation(.easeOut(duration: 0.25).delay(0.6)))
+        return ResultCard(
+            title: "Connected!",
+            message: moves <= fewest ? "\(moves) moves, a perfect score" : "\(moves) moves. The fewest is \(fewest).",
+            button: "Next Puzzle", action: restart
+        )
     }
 
     private func restart() {
