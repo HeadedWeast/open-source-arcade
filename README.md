@@ -70,8 +70,8 @@ speed** in Settings changes how much farther.
 ### How to play
 
 - Slide to aim, and let go to drop the piece. **Next** shows the one after it.
-- Two pieces of the same size that touch become one of the next size. Dots or
-  a number show a piece's size.
+- Two pieces of the same size that touch become one of the next size. A number or
+  dots show a piece's size.
 - There are 24 sizes. Merging two of the biggest clears them both.
 - The game ends when a piece stays above the top of the container.
 
@@ -79,7 +79,7 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
 
 ### Settings
 
-- **Pieces**: circles in your theme's colors, marked with dots, numbers or
+- **Pieces**: circles in your theme's colors, marked with numbers, dots or
   nothing, or emoji. Tap an emoji to change it. Each size has its own.
 - **Rigidity**: from liquid that flows into the gaps, through jelly, to hard.
 - **Bounciness**: how much they bounce.

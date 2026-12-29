@@ -40,7 +40,7 @@ Every set can be solved when you get it, but the order and the spots you choose 
 
 ### Two matching pieces didn't merge
 
-They need to be the same size and touch each other. Count the dots, or compare the numbers or emoji, to check they match.
+They need to be the same size and touch each other. Compare the numbers, dots or emoji to check they match.
 
 ### My game ended suddenly
 

@@ -74,7 +74,7 @@ struct MergePieceView: View {
     let level: Int
     let size: CGFloat
     var emoji: String?
-    var mark = MergeMark.dots
+    var mark = MergeMark.numbers
 
     var body: some View {
         ZStack {

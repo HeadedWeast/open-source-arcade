@@ -23,8 +23,8 @@ struct MergeSettingsView: View {
                             .disabled(store.settings.emoji == MergeSettings.defaultEmoji)
                     } else {
                         Picker("Size shown as", selection: $store.settings.mark) {
-                            Text("Dots").tag(MergeMark.dots)
                             Text("Numbers").tag(MergeMark.numbers)
+                            Text("Dots").tag(MergeMark.dots)
                             Text("Nothing").tag(MergeMark.nothing)
                         }
                     }

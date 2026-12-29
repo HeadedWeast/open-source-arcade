@@ -28,7 +28,7 @@ struct MergeSettings: GameSettings {
     var bounce = MergeWorld.defaultBounce
     var gravity = MergeWorld.defaultGravity
     var look = MergeLook.circles
-    var mark = MergeMark.dots
+    var mark = MergeMark.numbers
     /// One for each level, all different.
     private(set) var emoji = defaultEmoji
     var video = VideoSpace.wide
@@ -47,7 +47,6 @@ struct MergeSettings: GameSettings {
         settings.rigidity = 0.45
         settings.bounce = 0.5
         settings.gravity = 0.75
-        settings.mark = .numbers
         return settings
     }
 
