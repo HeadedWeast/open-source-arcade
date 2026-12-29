@@ -15,12 +15,15 @@ struct MergeSettings: GameSettings {
     /// See `MergeWorld`.
     var rigidity = MergeWorld.defaultRigidity
     var bounce = MergeWorld.defaultBounce
+    var gravity = MergeWorld.defaultGravity
     var look = MergeLook.circles
     /// One for each level, all different.
     private(set) var emoji = defaultEmoji
     var video = VideoSpace.wide
 
-    var world: MergeWorld { MergeWorld(width: size.width, rigidity: rigidity, bounce: bounce) }
+    var world: MergeWorld {
+        MergeWorld(width: size.width, rigidity: rigidity, bounce: bounce, gravity: gravity)
+    }
 
     static var weast: MergeSettings {
         var settings = MergeSettings()
@@ -47,6 +50,7 @@ extension MergeSettings {
         style = values.choice(.style, default: normal.style)
         rigidity = values.choice(.rigidity, default: normal.rigidity) { (0...1).contains($0) }
         bounce = values.choice(.bounce, default: normal.bounce) { (0...1).contains($0) }
+        gravity = values.choice(.gravity, default: normal.gravity) { (0...1).contains($0) }
         look = values.choice(.look, default: normal.look)
         emoji = values.choice(.emoji, default: normal.emoji) { (emoji: [String]) in
             emoji.count == MergePiece.levels.count && Set(emoji).count == emoji.count

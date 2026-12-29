@@ -31,11 +31,15 @@ struct MergeSettingsView: View {
 
                 SliderSection(
                     title: "Rigidity", value: $store.settings.rigidity,
-                    footer: "How firm pieces are. At 0% they squash like jelly, and at 100% they hardly give at all."
+                    footer: "How firm pieces are. At 0% they flow like liquid, around the middle they're like jelly, and at 100% they hardly give at all."
                 )
                 SliderSection(
                     title: "Bounciness", value: $store.settings.bounce,
                     footer: "How much pieces bounce off the floor, the walls and each other."
+                )
+                SliderSection(
+                    title: "Gravity", value: $store.settings.gravity,
+                    footer: "How quickly pieces fall. At 0% they drift down, and at 100% they slam."
                 )
 
                 Section {

@@ -27,6 +27,14 @@ struct MergePiece: Codable, Equatable, Identifiable {
     var restX = 0.0
     var restY = 0.0
     var timeResting = 0.0
+    /// The edge of a soft piece, as each point's x, y and speeds. `nil` when it's round.
+    var skin: [Double]?
+
+    /// Its highest point.
+    var top: Double {
+        guard let skin else { return y - radius }
+        return stride(from: 1, to: skin.count, by: 4).reduce(.infinity) { min($0, skin[$1]) }
+    }
 
     /// Each level is about a quarter wider than the last.
     static func radius(ofLevel level: Int) -> Double {

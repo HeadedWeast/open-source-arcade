@@ -8,6 +8,7 @@ struct MergeGame: Codable, Equatable {
     /// How long a piece can stay above the line, in seconds.
     static let timeAllowedOver = 1.5
     static let timeBetweenDrops = 0.45
+    static let longestRipple = 8.0
     /// The levels a new piece can be.
     static let newLevels = 1...4
 
@@ -20,7 +21,8 @@ struct MergeGame: Codable, Equatable {
     /// Counts of drops and merges so far.
     private(set) var drops = 0
     private(set) var merges = 0
-    /// Seconds until another piece can be dropped.
+    /// Seconds until another piece can be dropped. Below zero, how long nothing has been
+    /// dropped or merged.
     private(set) var wait = 0.0
 
     init() {
@@ -37,8 +39,9 @@ struct MergeGame: Codable, Equatable {
 
     /// Whether everything has stopped, so there's nothing to animate.
     var isStill: Bool {
+        // Liquid can ripple for a long time, so it's stopped once nothing much is happening.
         isOver || wait <= 0 && pieces.allSatisfy {
-            $0.hasLanded && $0.timeOver == 0 && $0.timeResting > 0.5
+            $0.hasLanded && $0.timeOver == 0 && ($0.timeResting > 0.5 || $0.skin != nil && wait < -Self.longestRipple)
         }
     }
 
@@ -107,13 +110,16 @@ struct MergeGame: Codable, Equatable {
     /// Lets resting pieces move again, after the container changed.
     mutating func wake() {
         for index in pieces.indices { pieces[index].timeResting = 0 }
+        wait = max(0, wait)
     }
 
     /// Moves everything forward by a short time, `MergePhysics.step`.
     mutating func step(in world: MergeWorld = MergeWorld()) {
         guard !isOver else { return }
         let time = MergePhysics.step
-        wait = max(0, wait - time)
+        // Everything takes longer when gravity is low.
+        let slowness = max(1, 1 / world.pace)
+        wait -= wait > 0 ? time / slowness : time
         let touching = MergePhysics.move(&pieces, in: world)
         let supported = Set(touching.flatMap { [pieces[$0.0].id, pieces[$0.1].id] })
         merge(touching)
@@ -123,21 +129,23 @@ struct MergeGame: Codable, Equatable {
                 MergePiece.settledGrowth, pieces[index].growth + time / MergePiece.growingTime
             )
             let moved = max(abs(pieces[index].x - pieces[index].restX), abs(pieces[index].y - pieces[index].restY))
-            if moved > 0.2 {
+            // Liquid never stops completely.
+            if moved > (pieces[index].skin == nil ? 0.2 : 0.5) {
                 pieces[index].restX = pieces[index].x
                 pieces[index].restY = pieces[index].y
                 pieces[index].timeResting = 0
             } else {
                 pieces[index].timeResting += time
             }
-            let isOverLine = pieces[index].hasLanded && pieces[index].y - pieces[index].radius < Self.line
-            // A piece that was knocked into the air doesn't count until it lands.
+            let isOverLine = pieces[index].hasLanded && pieces[index].top < Self.line
+            // A piece that was knocked into the air doesn't count until it's settling.
+            let isSettling = abs(pieces[index].dy) < 40 * world.pace
             if !isOverLine {
                 pieces[index].timeOver = 0
-            } else if supported.contains(pieces[index].id) {
+            } else if isSettling, supported.contains(pieces[index].id) {
                 pieces[index].timeOver += time
             }
-            if pieces[index].timeOver > Self.timeAllowedOver { isOver = true }
+            if pieces[index].timeOver > Self.timeAllowedOver * slowness { isOver = true }
         }
     }
 
@@ -149,6 +157,7 @@ struct MergeGame: Codable, Equatable {
             let level = pieces[a].level + 1
             gone.insert(b)
             merges += 1
+            wait = max(0, wait)
             score += Self.points(forLevel: level)
             guard MergePiece.levels.contains(level) else {
                 gone.insert(a)
@@ -162,6 +171,7 @@ struct MergeGame: Codable, Equatable {
             pieces[a].dy = (one.dy + two.dy) / 2
             pieces[a].spin = (one.spin + two.spin) / 2
             pieces[a].growth = 0
+            if one.skin != nil { pieces[a].skin = MergeLiquid.circle(pieces[a]) }
             pieces[a].timeOver = 0
         }
         guard !gone.isEmpty else { return }

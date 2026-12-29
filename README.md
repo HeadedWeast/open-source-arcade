@@ -75,8 +75,9 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
 ### Settings
 
 - **Pieces**: circles in your theme's colors, or emoji. Tap an emoji to change it.
-- **Rigidity**: how much pieces squash when they hit something.
+- **Rigidity**: from liquid that flows into the gaps, through jelly, to hard.
 - **Bounciness**: how much they bounce.
+- **Gravity**: how quickly they fall.
 - **Container size** and **Which pieces you get**, which each keep their own game and
   best score.
 - **Room for a video**, as in Open Blocks.
@@ -118,7 +119,7 @@ swift test
 - `OpenSourceArcade/App`: the home screen, app settings, tips and themes. Add or change themes in `Theme.swift`, and block styles in `BlockView.swift`.
 - `OpenSourceArcade/Games/OpenBlocks`: the rules and the interface. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
-- `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift`.
+- `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift` for firm pieces, and `MergeLiquid.swift` for soft ones.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 

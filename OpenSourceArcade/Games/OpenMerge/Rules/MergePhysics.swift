@@ -10,9 +10,7 @@ enum MergePhysics {
     static let step = 1.0 / 240
     /// Springs need shorter steps than everything else to stay steady.
     private static let rounds = 4
-    private static let gravity = 320.0
     private static let friction = 0.35
-    private static let topSpeed = 400.0
     /// How far apart pieces can be and still count as touching.
     private static let touch = 0.05
     /// How deep a squash can get, as a share of the smaller piece, before it's much
@@ -24,6 +22,9 @@ enum MergePhysics {
 
     /// Moves the pieces one step, and returns the pairs that are touching.
     static func move(_ pieces: inout [MergePiece], in world: MergeWorld) -> [(Int, Int)] {
+        if world.isSoft { return MergeLiquid.move(&pieces, in: world) }
+        let topSpeed = world.topSpeed
+        for index in pieces.indices { pieces[index].skin = nil }
         let radii = pieces.map(\.radius)
         // Only pieces this close could touch during the step.
         let margin = 2 * topSpeed * step
@@ -36,8 +37,9 @@ enum MergePhysics {
             }
         }
 
-        // How fast the springs would swing, from a wobble to too quick to see.
-        let speed = 2 * Double.pi * 5 * pow(8, world.rigidity)
+        // How fast the springs would swing. Keeping up with gravity means that pieces squash
+        // as much however strong it is.
+        let speed = 2 * Double.pi * 5 * pow(8, world.rigidity) * world.pace
         // The share of its speed a piece keeps after a bounce, and what that takes.
         let kept = log(max(0.01, world.bounce * 0.88))
         let damping = -kept / (Double.pi * Double.pi + kept * kept).squareRoot()
@@ -48,7 +50,7 @@ enum MergePhysics {
                 pieces: pieces, radii: radii, speed: speed, damping: damping, time: time
             )
             for i in pieces.indices {
-                springs.pieces[i].dy += gravity * time
+                springs.pieces[i].dy += world.pull * time
                 springs.touchWall(i, nx: -1, ny: 0, overlap: radii[i] - pieces[i].x)
                 springs.touchWall(i, nx: 1, ny: 0, overlap: pieces[i].x + radii[i] - world.width)
                 if springs.touchWall(i, nx: 0, ny: 1, overlap: pieces[i].y + radii[i] - world.height) {

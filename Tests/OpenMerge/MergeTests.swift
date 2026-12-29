@@ -104,7 +104,7 @@ private func game(_ pieces: [(level: Int, x: Double, y: Double)]) -> MergeGame {
 }
 
 /// Drops pieces at random, in the hardest and softest worlds, and checks that nothing escapes.
-@Test(arguments: [(0.0, 1.0), (1.0, 1.0), (0.8, 0.15)])
+@Test(arguments: [(0.0, 1.0), (0.0, 0.15), (0.3, 0.5), (1.0, 1.0), (0.8, 0.15)])
 func piecesStayInTheContainer(rigidity: Double, bounce: Double) {
     let world = MergeWorld(rigidity: rigidity, bounce: bounce)
     var game = MergeGame()
@@ -122,33 +122,86 @@ func piecesStayInTheContainer(rigidity: Double, bounce: Double) {
     #expect(game.merges > 5)
 }
 
-/// Drops one piece, and returns the most it squashed and the speed it bounced up at.
-private func land(rigidity: Double, bounce: Double) -> (squash: Double, speed: Double) {
+/// Drops one piece, and returns the speed it bounced up at.
+private func land(rigidity: Double, bounce: Double) -> Double {
     let world = MergeWorld(rigidity: rigidity, bounce: bounce)
     var game = game([(5, 50, 20)])
-    var squash = 0.0, speed = 0.0
-    for _ in 0..<480 {
+    return (0..<480).reduce(0) { speed, _ in
         game.step(in: world)
-        squash = max(squash, game.pieces[0].y + game.pieces[0].radius - world.height)
-        speed = max(speed, -game.pieces[0].dy)
+        return max(speed, -game.pieces[0].dy)
     }
-    return (squash, speed)
 }
 
-@Test func softPiecesSquashMore() {
-    #expect(land(rigidity: 0, bounce: 0).squash > 3 * land(rigidity: 1, bounce: 0).squash)
+/// How many times as wide as it's tall a piece is, once it's settled on the floor.
+private func flatness(rigidity: Double) -> Double {
+    let world = MergeWorld(rigidity: rigidity)
+    var game = game([(7, 50, 100)])
+    for _ in 0..<960 { game.step(in: world) }
+    let squash = MergeSquash.all(game.pieces, in: world)[0]
+    return squash.across / squash.down
+}
+
+@Test func softerPiecesSpreadOut() {
+    let flat = [0, 0.15, 0.8].map(flatness)
+    #expect(flat[0] > 1.4 && flat[0] > flat[1] + 0.2 && flat[1] > flat[2] + 0.1)
+}
+
+@Test func liquidKeepsItsVolume() {
+    let world = MergeWorld(rigidity: 0)
+    var game = game([(8, 30, 105), (7, 72, 105), (5, 30, 70), (3, 70, 75)])
+    for _ in 0..<960 { game.step(in: world) }
+    #expect(game.pieces.count == 4)
+    for piece in game.pieces {
+        let skin = piece.skin ?? []
+        var area = 0.0
+        for i in stride(from: 0, to: skin.count, by: 4) {
+            let next = (i + 4) % skin.count
+            area += (skin[i] * skin[next + 1] - skin[next] * skin[i + 1]) / 2
+        }
+        #expect(abs(area / (.pi * piece.radius * piece.radius) - 1) < 0.15)
+    }
+}
+
+@Test func liquidMergesAndStops() {
+    let world = MergeWorld(rigidity: 0)
+    var game = game([(4, 40, 110), (4, 60, 110), (2, 90, 120)])
+    for _ in 0..<Int(12 / MergePhysics.step) where !game.isStill { game.step(in: world) }
+    #expect(game.isStill)
+    #expect(game.pieces.map(\.level).sorted() == [2, 5])
+}
+
+@Test func piecesCanGoFromLiquidToFirm() {
+    var game = game([(6, 40, 100), (5, 70, 100)])
+    for _ in 0..<240 { game.step(in: MergeWorld(rigidity: 0)) }
+    #expect(game.pieces.allSatisfy { $0.skin != nil })
+    for _ in 0..<480 { game.step(in: MergeWorld(rigidity: 1)) }
+    #expect(game.pieces.count == 2 && game.pieces.allSatisfy { $0.skin == nil && $0.y < 130 })
+}
+
+@Test func gravitySetsHowFastPiecesFall() {
+    let times = [0, 0.5, 1].map { gravity in
+        var game = game([(3, 50, 10)])
+        var steps = 0
+        while !game.pieces[0].hasLanded, steps < 5000 {
+            game.step(in: MergeWorld(gravity: gravity))
+            steps += 1
+        }
+        return steps
+    }
+    #expect(times[0] > times[1] * 3 / 2 && times[1] > times[2] * 3 / 2)
 }
 
 @Test func bouncyPiecesBounceMore() {
-    let speeds = [0, 0.5, 1].map { land(rigidity: 0.8, bounce: $0).speed }
+    let speeds = [0, 0.5, 1].map { land(rigidity: 0.8, bounce: $0) }
     #expect(speeds[1] > speeds[0] * 1.5 && speeds[2] > speeds[1] * 1.5)
+    #expect(land(rigidity: 0, bounce: 1) > 2 * land(rigidity: 0, bounce: 0))
 }
 
 @Test func pressedPiecesAreDrawnFlatter() {
     let world = MergeWorld()
     var piece = MergePiece(id: 1, level: 5, x: 50, y: 0)
     piece.y = world.height - piece.radius
-    #expect(MergeSquash.all([piece], in: world) == [MergeSquash()])
+    #expect(MergeSquash.all([piece], in: world) == [MergeSquash.round])
     piece.y += piece.radius / 2
     let squash = MergeSquash.all([piece], in: world)[0]
     #expect(squash.down < 0.8 && squash.across > 1 && squash.y < 0)

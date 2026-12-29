@@ -175,7 +175,7 @@ struct MergeView: View {
     }
 
     private func draw(_ game: MergeGame, in context: inout GraphicsContext, _ scale: CGFloat) {
-        func drawPiece(level: Int, x: Double, y: Double, angle: Double = 0, size: Double = 1, squash: MergeSquash = .init()) {
+        func drawPiece(level: Int, x: Double, y: Double, angle: Double = 0, size: Double = 1, squash: MergeSquash = .round) {
             guard let face = context.resolveSymbol(id: level) else { return }
             var piece = context
             piece.translateBy(x: (x + squash.x) * scale, y: (y + squash.y) * scale)
@@ -207,11 +207,68 @@ struct MergeView: View {
             drawPiece(level: game.current, x: x, y: y)
         }
         for (piece, squash) in zip(game.pieces, MergeSquash.all(game.pieces, in: world)) {
+            if let skin = piece.skin {
+                drawBlob(piece, outline(skin, scale), squash, in: context, scale)
+                continue
+            }
             drawPiece(
                 level: piece.level, x: piece.x, y: piece.y, angle: piece.angle,
                 size: piece.radius / MergePiece.radius(ofLevel: piece.level), squash: squash
             )
         }
+    }
+
+    /// A smooth line around a soft piece.
+    private func outline(_ skin: [Double], _ scale: CGFloat) -> Path {
+        let points = stride(from: 0, to: skin.count, by: 4).map {
+            CGPoint(x: skin[$0] * scale, y: skin[$0 + 1] * scale)
+        }
+        func middle(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+        return Path { path in
+            guard let last = points.last else { return }
+            path.move(to: middle(last, points[0]))
+            for (index, point) in points.enumerated() {
+                path.addQuadCurve(to: middle(point, points[(index + 1) % points.count]), control: point)
+            }
+            path.closeSubpath()
+        }
+    }
+
+    /// Draws a soft piece in its own shape, with its dots or emoji stretched to match.
+    private func drawBlob(
+        _ piece: MergePiece, _ outline: Path, _ squash: MergeSquash, in context: GraphicsContext, _ scale: CGFloat
+    ) {
+        let size = piece.radius / MergePiece.radius(ofLevel: piece.level)
+        let dots = context.resolveSymbol(id: -piece.level)
+        var blob = context
+        blob.clip(to: outline)
+        if dots != nil {
+            let color = theme.block(piece.level - 1)
+            let width = piece.radius * 2 * scale
+            switch theme.blockStyle {
+            case .keycap:
+                blob.fill(outline, with: .color(color))
+                blob.fill(outline, with: .color(.black.opacity(0.22)))
+                blob.fill(outline.offsetBy(dx: 0, dy: -width * 0.1), with: .color(color))
+            case .neon:
+                // Half of each line is clipped away.
+                blob.fill(outline, with: .color(color.opacity(0.28)))
+                blob.stroke(outline, with: .color(color.opacity(0.4)), lineWidth: width * 0.4)
+                blob.stroke(outline, with: .color(color), lineWidth: width * 0.18)
+            default:
+                blob.fill(outline, with: .color(color))
+            }
+        }
+
+        blob.translateBy(x: piece.x * scale, y: piece.y * scale)
+        blob.concatenate(CGAffineTransform(
+            a: squash.across, b: squash.slant, c: squash.slant, d: squash.down, tx: 0, ty: 0
+        ))
+        blob.scaleBy(x: size, y: size)
+        let isDrawn = dots != nil && (theme.blockStyle == .keycap || theme.blockStyle == .neon)
+        if dots != nil, !isDrawn, let face = context.resolveSymbol(id: piece.level) { blob.draw(face, at: .zero) }
+        blob.rotate(by: .radians(piece.angle))
+        if let turning = dots ?? context.resolveSymbol(id: piece.level) { blob.draw(turning, at: .zero) }
     }
 
     // MARK: Actions
