@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct AboutSection: View {
-    // TODO: Replace this placeholder with the real repository.
-    private static let sourceCode = URL(string: "https://example.com/open-grid")!
+    private static let sourceCode = URL(string: "https://github.com/HeadedWeast/open-grid")!
 
     @ObservedObject private var donations = Donations.shared
 
