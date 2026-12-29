@@ -11,8 +11,8 @@ struct SolitaireView: View {
     @State private var dragged: Set<Card> = []
     @State private var distance = CGSize.zero
     @GestureState private var isTouching = false
-    /// The cards that moved last. They pass over the others.
-    @State private var raised: Set<Card> = []
+    /// The cards that moved last, from the bottom one to the top one. They pass over the others.
+    @State private var raised: [Card] = []
     @State private var isFinishing = false
     @State private var hint: SolitaireMove?
     /// Whether to show a hint as soon as there is one.
@@ -284,7 +284,7 @@ struct SolitaireView: View {
             .accessibilityHidden(placed.count == 0)
             .offset(x: placed.corner.x, y: placed.corner.y)
             .offset(isDragged ? distance : .zero)
-            .zIndex(Double(placed.index + (isDragged ? 2000 : raised.contains(placed.card) ? 1000 : 0)))
+            .zIndex(isDragged ? Double(2000 + placed.index) : raised.firstIndex(of: placed.card).map { Double(1000 + $0) } ?? Double(placed.index))
     }
 
     /// Covers the stock, so that it can be tapped when it's empty too.
@@ -427,7 +427,7 @@ struct SolitaireView: View {
             .map { SolitaireMove(from: placed.pile, to: $0, count: placed.count) }
             .filter { covered($0.to) > 0 && store.game.table.allows($0) }
             .max { covered($0.to) < covered($1.to) }
-        raised = dragged
+        raised = store.game.table.cards(in: placed.pile).suffix(placed.count)
         Motion.animate(Self.move) {
             if let move { store.make(move) }
             letGo()
@@ -435,20 +435,22 @@ struct SolitaireView: View {
     }
 
     private func letGo() {
-        raised = dragged
+        raised = raised.isEmpty || !dragged.isSuperset(of: raised) ? dragged.sorted { $0.rank > $1.rank } : raised
         dragged = []
         distance = .zero
     }
 
     private func play(_ move: SolitaireMove) {
         let table = store.game.table
-        raised = Set(table.cards(in: move.from).suffix(move == .draw ? table.drawCount : move.count))
+        // Turned over as one pile, the waste keeps its order until it's face down.
+        raised = move == .draw && table.stock.isEmpty ? table.waste
+            : table.cards(in: move.from).suffix(move == .draw ? table.drawCount : move.count)
         Motion.animate(Self.move) { store.make(move) }
     }
 
     private func undo() {
         guard let last = store.game.moves.last else { return }
-        raised = Set(store.game.table.cards(in: last.to).suffix(last == .draw ? store.drawCount : last.count))
+        raised = store.game.table.cards(in: last.to).suffix(last == .draw ? store.drawCount : last.count)
         Motion.animate(Self.move) { store.undo() }
     }
 

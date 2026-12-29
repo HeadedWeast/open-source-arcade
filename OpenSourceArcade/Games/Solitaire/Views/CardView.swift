@@ -22,11 +22,12 @@ struct CardView: View, Equatable {
     }
 
     var body: some View {
-        ZStack {
-            if isFaceUp { front } else { back }
-        }
-        .frame(width: width, height: (width * 1.4).rounded())
-        .overlay { outline.strokeBorder(theme.text.opacity(theme.isDark ? 0.22 : 0.3), lineWidth: 1) }
+        TurningCard(turned: isFaceUp ? 1 : 0, front: front, back: back)
+            .frame(width: width, height: (width * 1.4).rounded())
+    }
+
+    private var edge: some View {
+        outline.strokeBorder(theme.text.opacity(theme.isDark ? 0.22 : 0.3), lineWidth: 1)
     }
 
     private var front: some View {
@@ -49,6 +50,7 @@ struct CardView: View, Equatable {
                 suit(size: width * 0.52).padding(.bottom, width * 0.16)
             }
             .foregroundStyle(color)
+            .overlay { edge }
     }
 
     private var back: some View {
@@ -59,11 +61,35 @@ struct CardView: View, Equatable {
                     .strokeBorder(.white.opacity(theme.isDark ? 0.2 : 0.45), lineWidth: 1.5)
                     .padding(width * 0.1)
             }
+            .overlay { edge }
     }
 
     private func suit(size: CGFloat) -> some View {
         Image(systemName: card.suit.symbol + (isGrey && card.isRed ? "" : ".fill"))
             .font(.system(size: size))
+    }
+}
+
+/// Turns a card over like a real one, so only one side ever shows.
+private struct TurningCard<Front: View, Back: View>: View, Animatable {
+    /// From 0 when it's face down to 1 when it's face up.
+    var turned: Double
+    let front: Front
+    let back: Back
+
+    var animatableData: Double {
+        get { turned }
+        set { turned = newValue }
+    }
+
+    var body: some View {
+        // A bouncy animation goes a little past the end, which would show as a wobble.
+        let turned = min(max(turned, 0), 1)
+        ZStack {
+            back.opacity(turned < 0.5 ? 1 : 0)
+            front.opacity(turned < 0.5 ? 0 : 1)
+        }
+        .rotation3DEffect(.degrees((turned < 0.5 ? turned : turned - 1) * 180), axis: (0, 1, 0), perspective: 0.3)
     }
 }
 

@@ -51,7 +51,7 @@ struct EmojiField: UIViewRepresentable {
 
     func updateUIView(_ field: Field, context: Context) {
         context.coordinator.pick = pick
-        field.text = emoji
+        if field.text != emoji { field.text = emoji }
         field.accessibilityLabel = label
     }
 }

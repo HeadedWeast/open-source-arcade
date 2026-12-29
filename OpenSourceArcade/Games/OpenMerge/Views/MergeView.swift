@@ -142,8 +142,9 @@ struct MergeView: View {
         // Only the levels that are needed, as the biggest are slow to prepare.
         let highest = max(10, game.pieces.map(\.level).max() ?? 0)
         let isTooFull = game.pieces.contains { $0.timeOver > 0.3 }
-        // Stops when nothing's moving, to save the battery.
-        return TimelineView(.animation(paused: game.isStill || scenePhase != .active)) { timeline in
+        // Stops when nothing's moving, to save the battery. It also stops while the settings are
+        // open, because they'd be redrawn with every frame, and then miss taps.
+        return TimelineView(.animation(paused: game.isStill || showingSettings || scenePhase != .active)) { timeline in
             Canvas { context, _ in
                 draw(game, in: &context, scale)
             } symbols: {
