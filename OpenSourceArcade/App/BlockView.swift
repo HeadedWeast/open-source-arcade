@@ -36,12 +36,16 @@ enum BlockStyle: CaseIterable {
 struct BlockView: View {
     let color: Color
     let size: CGFloat
+    /// Draws a circle that fills its whole size, instead of a block with a gap around it.
+    var isRound = false
     @Environment(\.theme) private var theme
 
     var body: some View {
         // Detail sizes are shares of the block, so it looks the same at any size.
-        let side = size * 0.92
-        let outline = RoundedRectangle(cornerRadius: side * theme.blockStyle.cornerRadius)
+        let side = isRound ? size : size * 0.92
+        let outline = RoundedRectangle(
+            cornerRadius: side * (isRound ? 0.5 : theme.blockStyle.cornerRadius), style: isRound ? .circular : .continuous
+        )
 
         ZStack { face(side: side, outline: outline) }
             .frame(width: side, height: side)
@@ -58,7 +62,11 @@ struct BlockView: View {
         case .keycap:
             color
             Color.black.opacity(0.22)
-            outline.fill(color.gradient).padding(.bottom, side * 0.13)
+            if isRound {
+                outline.fill(color.gradient).offset(y: -side * 0.1)
+            } else {
+                outline.fill(color.gradient).padding(.bottom, side * 0.13)
+            }
 
         case .neon:
             color.opacity(0.28)

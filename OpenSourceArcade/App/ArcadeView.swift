@@ -3,16 +3,19 @@ import SwiftUI
 /// The games in the app. To add one, add a case here and show it in `ArcadeView`.
 enum Game: CaseIterable {
     case blocks
+    case merge
 
     var name: String {
         switch self {
         case .blocks: "Open Blocks"
+        case .merge: "Open Merge"
         }
     }
 
     var summary: String {
         switch self {
         case .blocks: "Fill rows and columns to clear them."
+        case .merge: "Drop pieces, and match them to make bigger ones."
         }
     }
 }
@@ -23,6 +26,8 @@ enum Game: CaseIterable {
 /// would get in the way of dragging pieces.
 struct ArcadeView: View {
     @ObservedObject var blocks: BlocksStore
+    /// Not observed here, because it changes with every frame.
+    let merge: MergeStore
     @State private var playing: Game?
 
     var body: some View {
@@ -33,6 +38,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .blocks:
                 BlocksView(store: blocks) { show(nil) }
+                    .transition(.opacity)
+            case .merge:
+                MergeView(store: merge) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -48,6 +56,8 @@ struct ArcadeView: View {
         case .blocks:
             guard blocks.best > 0 else { return nil }
             return "Best \(blocks.best.formatted()) on \(blocks.gridSize)×\(blocks.gridSize)"
+        case .merge:
+            return merge.best > 0 ? "Best \(merge.best.formatted())" : nil
         }
     }
 }

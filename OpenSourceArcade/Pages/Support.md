@@ -22,6 +22,16 @@ Each grid size, and each choice under **Which pieces you get**, keeps its own be
 
 Every set can be solved when you get it, but the order and the spots you choose matter. The exception is Random with one piece at a time.
 
+## Open Merge
+
+### Two matching pieces didn't merge
+
+They need to be the same size and touch each other. Count the dots to check they match.
+
+### My game ended suddenly
+
+The game ends when a piece stays above the top of the container for more than a moment. The line at the top turns red as a warning.
+
 ## Everything else
 
 ### I want a refund for a tip

@@ -9,5 +9,7 @@ let package = Package(
     targets: [
         .target(name: "OpenBlocks", path: "OpenSourceArcade/Games/OpenBlocks/Rules"),
         .testTarget(name: "OpenBlocksTests", dependencies: ["OpenBlocks"], path: "Tests/OpenBlocks"),
+        .target(name: "OpenMerge", path: "OpenSourceArcade/Games/OpenMerge/Rules"),
+        .testTarget(name: "OpenMergeTests", dependencies: ["OpenMerge"], path: "Tests/OpenMerge"),
     ]
 )

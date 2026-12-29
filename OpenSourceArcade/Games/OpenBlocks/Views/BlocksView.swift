@@ -59,7 +59,11 @@ struct BlocksView: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
             .overlay(alignment: .topLeading) { draggedShape(layout) }
-            .overlay { if store.game.isOver { gameOver(screen) } }
+            .overlay {
+                if store.game.isOver {
+                    GameOverView(score: store.game.score, topSpace: screen.videoSize.height, playAgain: restart)
+                }
+            }
             .coordinateSpace(.named(Self.space))
         }
         .background(theme.background.ignoresSafeArea())
@@ -81,27 +85,16 @@ struct BlocksView: View {
     // MARK: Sections
 
     private var scores: some View {
-        VStack(spacing: 4) {
-            Text(store.game.score, format: .number)
-                .font(.system(size: 72, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .accessibilityLabel("Score \(store.game.score)")
-            Text("Best \(store.best)")
-                .font(.headline)
-                .foregroundStyle(theme.text.opacity(0.7))
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
+        ScoreView(score: store.game.score, best: store.best)
     }
 
     private var controls: some View {
         HStack(spacing: 0) {
-            iconButton("house.fill", label: "All games", action: goHome)
+            IconButton(icon: "house.fill", label: "All games", action: goHome)
             Spacer(minLength: 0)
-            iconButton("gearshape.fill", label: "Settings") { showingSettings = true }
+            IconButton(icon: "gearshape.fill", label: "Settings") { showingSettings = true }
             Spacer(minLength: 0)
-            iconButton("arrow.counterclockwise", label: "New game") { confirmingRestart = true }
+            IconButton(icon: "arrow.counterclockwise", label: "New game") { confirmingRestart = true }
         }
         .padding(.horizontal, video.isTall ? 8 : 18) // A vertical video leaves less room.
         .frame(height: ScreenLayout.controlsHeight)
@@ -114,17 +107,6 @@ struct BlocksView: View {
                 .frame(maxHeight: .infinity)
             controls
         }
-    }
-
-    private func iconButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.title3.bold())
-                .frame(width: 44, height: 44)
-                .background(theme.board, in: .circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     private func boardView(_ layout: DragLayout) -> some View {
@@ -185,26 +167,6 @@ struct BlocksView: View {
                 .allowsHitTesting(false)
                 .transition(.identity) // The board's own blocks take over at once.
         }
-    }
-
-    private func gameOver(_ screen: ScreenLayout) -> some View {
-        VStack(spacing: 16) {
-            Text("Game Over").font(.system(.largeTitle, design: .rounded).bold())
-            Text("You scored \(store.game.score)").font(.title3)
-            Button(action: restart) {
-                Text("Play Again")
-                    .font(.headline)
-                    .foregroundStyle(theme.background)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 14)
-                    .background(theme.text, in: .capsule)
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, screen.videoSize.height)
-        .background(theme.background.opacity(0.85).ignoresSafeArea())
-        .transition(.opacity)
     }
 
     // MARK: Actions

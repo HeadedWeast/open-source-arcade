@@ -16,14 +16,7 @@ struct HomeView: View {
                         .accessibilityLabel("Open Source Arcade")
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button { showingSettings = true } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.title3.bold())
-                            .frame(width: 44, height: 44)
-                            .background(theme.board, in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Settings")
+                    IconButton(icon: "gearshape.fill", label: "Settings") { showingSettings = true }
                 }
                 .padding(.bottom, 8)
 
@@ -71,6 +64,7 @@ struct HomeView: View {
     private func picture(_ game: Game) -> some View {
         switch game {
         case .blocks: BlocksPicture(cellSize: 22)
+        case .merge: MergePicture()
         }
     }
 }

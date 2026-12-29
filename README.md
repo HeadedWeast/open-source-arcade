@@ -4,6 +4,7 @@ Classic game ideas for iPhone, free and without ads. It's open source, written i
 SwiftUI with no dependencies.
 
 - **Open Blocks**: place shapes on a grid, and fill rows and columns to clear them.
+- **Open Merge**: drop round pieces into a container, and match them to make bigger ones.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -59,6 +60,16 @@ only the score behind it. In Settings, choose the shape of your video:
 Pieces move farther than your finger, so the whole grid is easy to reach. **Drag
 speed** in Settings changes how much farther.
 
+## Open Merge
+
+- Slide to aim, and let go to drop the piece. **Next** shows the one after it.
+- Two pieces of the same size that touch become one of the next size. The dots show
+  a piece's size, from 1 to 10.
+- Merging two of the biggest clears them both.
+- The game ends when a piece stays above the top of the container.
+
+Making a piece scores 2 points for size 2, and twice as much for each size after that.
+
 ## Themes
 
 By default the app follows your iPhone's light or dark setting. In Settings you
@@ -90,6 +101,7 @@ swift test
 - `OpenSourceArcade/App`: the home screen, app settings, tips and themes. Add or change themes in `Theme.swift`, and block styles in `BlockView.swift`.
 - `OpenSourceArcade/Games/OpenBlocks`: the rules and the interface. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
+- `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift`.
 - `Tests`: tests for each game's rules.
 
 To add a game, make a folder for it in `Games` and add it to `Game` in `ArcadeView.swift`.
