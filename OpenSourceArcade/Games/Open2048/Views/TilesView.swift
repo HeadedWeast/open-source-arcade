@@ -46,7 +46,7 @@ struct TilesView: View {
             .gesture(swipe)
             .overlay {
                 if store.game.isOver {
-                    GameOverView(score: store.game.score, topSpace: layout.videoSize.height, playAgain: restart)
+                    GameOverView(score: store.game.score, topSpace: layout.videoSize.height, undo: undo, playAgain: restart)
                 }
             }
         }
@@ -81,6 +81,10 @@ struct TilesView: View {
         HStack(spacing: 0) {
             IconButton(icon: "house.fill", label: "All games", action: goHome)
             Spacer(minLength: 0)
+            if !video.isTall {
+                undoButton
+                Spacer(minLength: 0)
+            }
             IconButton(icon: "gearshape.fill", label: "Settings") { showingSettings = true }
             Spacer(minLength: 0)
             IconButton(icon: "arrow.counterclockwise", label: "New game") { confirmingRestart = true }
@@ -88,10 +92,17 @@ struct TilesView: View {
         .frame(height: BoardLayout.controlsHeight)
     }
 
+    private var undoButton: some View {
+        IconButton(icon: "arrow.uturn.backward", label: "Undo", action: undo)
+            .opacity(store.canUndo ? 1 : 0.35)
+            .disabled(!store.canUndo)
+    }
+
     /// The controls when they're beside a vertical video.
     private var sideColumn: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 4) {
             Spacer(minLength: 0)
+            undoButton
             controls
                 .padding(.horizontal, 8)
         }
@@ -181,6 +192,10 @@ struct TilesView: View {
             guard store.moves == move else { return }
             withAnimation(.easeOut(duration: 0.12)) { store.settle() }
         }
+    }
+
+    private func undo() {
+        Motion.animate(.easeOut(duration: 0.15)) { store.undo() }
     }
 
     private func restart() {

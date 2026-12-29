@@ -82,6 +82,8 @@ struct GameOverView: View {
     let score: Int
     /// Kept clear at the top, for a video.
     let topSpace: CGFloat
+    /// Takes back the last move, in games that can.
+    var undo: (() -> Void)?
     let playAgain: () -> Void
     @Environment(\.theme) private var theme
 
@@ -98,6 +100,12 @@ struct GameOverView: View {
                     .background(theme.text, in: .capsule)
             }
             .buttonStyle(.plain)
+            if let undo {
+                Button("Undo Last Move", action: undo)
+                    .font(.headline)
+                    .buttonStyle(.plain)
+                    .padding(8)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.top, topSpace)

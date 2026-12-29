@@ -93,6 +93,8 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
   can only merge once per swipe.
 - After each swipe a new tile appears: usually a 2, and a 4 one time in ten. In Settings,
   choose from 1 to 10 **New tiles per swipe**.
+- The undo button takes back your last swipe and its points. It only goes back one swipe,
+  and also works when the game has just ended.
 - You can keep going after 2048. The game ends when the grid is full and nothing matches.
 
 Each merge scores the number it makes. In Settings, choose a grid from 4×4 to 10×10, and

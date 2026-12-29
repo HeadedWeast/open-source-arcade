@@ -21,11 +21,20 @@ final class TilesStore: ObservableObject {
     /// before the settings are closed.
     private var before: TilesGame?
 
+    /// How things were before the last swipe. There's only ever one step to go back.
+    private struct Undo: Codable {
+        let game: TilesGame
+        let best: Int
+    }
+    @Published private var lastTurn: Undo?
+
     private let defaults: UserDefaults
     private static let gridSizeKey = "2048-gridSize"
     private static let newTilesKey = "2048-newTiles"
     private static func gameKey(_ size: Int, _ newTiles: Int) -> String { "2048-game-\(size)-\(newTiles)" }
     private static func bestKey(_ size: Int, _ newTiles: Int) -> String { "2048-best-\(size)-\(newTiles)" }
+
+    private static func undoKey(_ size: Int, _ newTiles: Int) -> String { "2048-undo-\(size)-\(newTiles)" }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -38,6 +47,11 @@ final class TilesStore: ObservableObject {
             ?? TilesGame(size: size, newTiles: newTiles)
         self.game = game
         best = max(game.score, defaults.integer(forKey: Self.bestKey(size, newTiles)))
+        lastTurn = Self.loadUndo(size, newTiles, from: defaults)
+    }
+
+    private static func loadUndo(_ size: Int, _ newTiles: Int, from defaults: UserDefaults) -> Undo? {
+        defaults.data(forKey: undoKey(size, newTiles)).flatMap { try? JSONDecoder().decode(Undo.self, from: $0) }
     }
 
     /// What to draw.
@@ -62,9 +76,11 @@ final class TilesStore: ObservableObject {
         let old = before ?? game
         if old.size == size, old.newTiles == newTiles {
             game = old
+            lastTurn = Self.loadUndo(size, newTiles, from: defaults)
             before = nil
         } else {
             game = TilesGame(size: size, newTiles: newTiles)
+            lastTurn = nil
             before = old
         }
         games += 1
@@ -99,6 +115,7 @@ final class TilesStore: ObservableObject {
         var next = game
         guard let slid = next.slide(direction) else { return false }
         let isGoal = next.highestLevel >= TilesGame.goal && next.highestLevel > game.highestLevel
+        lastTurn = Undo(game: game, best: best)
         game = next
         sliding = slid
         moves += 1
@@ -113,8 +130,21 @@ final class TilesStore: ObservableObject {
         sliding = nil
     }
 
+    var canUndo: Bool { lastTurn != nil }
+
+    /// Takes back the last swipe, along with its points.
+    func undo() {
+        guard let lastTurn else { return }
+        game = lastTurn.game
+        best = lastTurn.best
+        self.lastTurn = nil
+        moves += 1
+        save()
+    }
+
     func restart() {
         game = TilesGame(size: gridSize, newTiles: newTiles)
+        lastTurn = nil
         games += 1
         save()
     }
@@ -122,5 +152,6 @@ final class TilesStore: ObservableObject {
     private func save() {
         defaults.set(best, forKey: Self.bestKey(gridSize, newTiles))
         defaults.set(try? JSONEncoder().encode(game), forKey: Self.gameKey(gridSize, newTiles))
+        defaults.set(lastTurn.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.undoKey(gridSize, newTiles))
     }
 }

@@ -52,6 +52,10 @@ Each container size, and each choice under **Which pieces you get**, has its own
 
 A swipe only counts if at least one tile can move that way.
 
+### I can't undo
+
+Undo takes back only your last swipe. Swipe again before you can use it again.
+
 ### My tiles only merged once
 
 Each tile can merge once per swipe, so 2, 2 and 4 become 4 and 4. Swipe again to make 8.
