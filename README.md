@@ -81,7 +81,8 @@ swift test
 
 - `OpenGrid/Game`: the rules. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenGrid/Views`: the interface. Add or change themes in `Theme.swift`, and block styles in `BlockView.swift`.
-- `OpenGrid/Donations.swift`: the optional donation, an in-app purchase. To take donations in your own version, create a consumable in App Store Connect and put its ID here and in `OpenGrid.storekit`, which stands in for the App Store when you press Run in Xcode.
+- `OpenGrid/Pages`: the [support](OpenGrid/Pages/Support.md) and [privacy](OpenGrid/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
+- `OpenGrid/TipJar.swift`: the optional tip, an in-app purchase. To take tips in your own version, create a consumable in App Store Connect and put its ID here and in `OpenGrid.storekit`, which stands in for the App Store when you press Run in Xcode.
 - `Tests`: tests for the rules.
 
 ## Credits

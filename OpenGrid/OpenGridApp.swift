@@ -5,7 +5,7 @@ struct OpenGridApp: App {
     @StateObject private var store = GameStore()
 
     init() {
-        Task { await Donations.shared.finishLateDonations() }
+        Task { await TipJar.shared.finishLateTips() }
     }
 
     var body: some Scene {

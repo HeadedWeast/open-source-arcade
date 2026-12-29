@@ -3,7 +3,7 @@ import SwiftUI
 struct AboutSection: View {
     private static let sourceCode = URL(string: "https://github.com/HeadedWeast/open-grid")!
 
-    @ObservedObject private var donations = Donations.shared
+    @ObservedObject private var tipJar = TipJar.shared
 
     var body: some View {
         Section {
@@ -11,28 +11,38 @@ struct AboutSection: View {
             Link(destination: Self.sourceCode) {
                 Label("View on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
             }
+            NavigationLink {
+                PageView(page: .support)
+            } label: {
+                Label("Support", systemImage: "questionmark.circle")
+            }
+            NavigationLink {
+                PageView(page: .privacy)
+            } label: {
+                Label("Privacy Policy", systemImage: "hand.raised")
+            }
             Button {
-                Task { await donations.donate() }
+                Task { await tipJar.leaveTip() }
             } label: {
                 HStack {
-                    Label("Donate", systemImage: "heart")
+                    Label("Leave a Tip", systemImage: "heart")
                     Spacer()
-                    if donations.isBusy {
+                    if tipJar.isBusy {
                         ProgressView()
-                    } else if let product = donations.product {
+                    } else if let product = tipJar.product {
                         Text(product.displayPrice)
                     }
                 }
             }
-            .disabled(donations.isBusy)
+            .disabled(tipJar.isBusy)
         } header: {
             Text("About")
         } footer: {
             if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                Text("Donating is optional and doesn't unlock anything.\nVersion \(version)")
+                Text("Tips are optional and don't unlock anything.\nVersion \(version)")
             }
         }
-        .task { await donations.load() }
+        .task { await tipJar.load() }
         .alert(title, isPresented: isShowingOutcome) {
             Button("OK") {}
         } message: {
@@ -41,24 +51,24 @@ struct AboutSection: View {
     }
 
     private var isShowingOutcome: Binding<Bool> {
-        Binding { donations.outcome != nil } set: { if !$0 { donations.outcome = nil } }
+        Binding { tipJar.outcome != nil } set: { if !$0 { tipJar.outcome = nil } }
     }
 
     private var title: String {
-        switch donations.outcome {
+        switch tipJar.outcome {
         case .thanks: "Thank You!"
         case .pending: "Waiting for Approval"
-        case .unavailable: "Donations Aren't Available"
-        case .failed: "Donation Didn't Go Through"
+        case .unavailable: "Tips Aren't Available"
+        case .failed: "Tip Didn't Go Through"
         case nil: ""
         }
     }
 
     private var message: String {
-        switch donations.outcome {
-        case .thanks: "Your donation helps keep Open Grid free, with no ads."
-        case .pending: "Your donation will go through once it's approved."
-        case .unavailable: "The App Store can't be reached, or donations aren't set up yet. Please try again later."
+        switch tipJar.outcome {
+        case .thanks: "Your tip helps keep Open Grid free, with no ads."
+        case .pending: "Your tip will go through once it's approved."
+        case .unavailable: "The App Store can't be reached, or tips aren't set up yet. Please try again later."
         case .failed: "Something went wrong with the App Store. Please try again later."
         case nil: ""
         }

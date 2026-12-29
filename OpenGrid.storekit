@@ -11,12 +11,12 @@
       "localizations" : [
         {
           "description" : "Helps keep Open Grid free, with no ads.",
-          "displayName" : "Donation",
+          "displayName" : "Tip",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.opengrid.blockpuzzle.donation",
-      "referenceName" : "Donation",
+      "productID" : "com.opengrid.blockpuzzle.tip",
+      "referenceName" : "Tip",
       "type" : "Consumable"
     }
   ],
