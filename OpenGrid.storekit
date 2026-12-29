@@ -1,0 +1,34 @@
+{
+  "identifier" : "6E2C71A4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "5.00",
+      "familyShareable" : false,
+      "internalID" : "4C0D3B1E",
+      "localizations" : [
+        {
+          "description" : "Helps keep Open Grid free, with no ads.",
+          "displayName" : "Donation",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.opengrid.blockpuzzle.donation",
+      "referenceName" : "Donation",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
