@@ -21,7 +21,8 @@ struct IconButton: View {
 
 struct ScoreView: View {
     let score: Int
-    let best: Int
+    var label = "Score"
+    let caption: String
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -30,13 +31,19 @@ struct ScoreView: View {
                 .font(.system(size: 72, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
-                .accessibilityLabel("Score \(score)")
-            Text("Best \(best)")
+                .accessibilityLabel("\(label) \(score)")
+            Text(caption)
                 .font(.headline)
                 .foregroundStyle(theme.text.opacity(0.7))
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
+    }
+}
+
+extension ScoreView {
+    init(score: Int, best: Int) {
+        self.init(score: score, caption: "Best \(best)")
     }
 }
 

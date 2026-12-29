@@ -118,12 +118,12 @@ func wholeGamesAddUp(size: Int, newTiles: Int) {
 func boardFitsBelowTheVideo(gridSize: Int, video: VideoSpace) {
     // An iPhone SE, 17 and 17 Pro Max, inside their safe areas.
     for size in [CGSize(width: 375, height: 647), CGSize(width: 402, height: 778), CGSize(width: 440, height: 860)] {
-        let layout = TilesLayout(size: size, gridSize: gridSize, video: video)
+        let layout = BoardLayout(size: size, gridSize: gridSize, video: video)
         let least = video.isTall ? size.width * ScreenLayout.tallVideoShare * 16 / 9 : size.width * 9 / 16
         #expect(layout.videoSize.height >= least - 0.01)
         #expect(layout.boardWidth <= size.width - 2 * ScreenLayout.sideMargin)
-        let controls = video.isTall ? 0 : TilesLayout.controlsHeight
-        #expect(abs(layout.videoSize.height + layout.boardWidth + 2 * TilesLayout.gap + controls - size.height) < 0.01)
+        let controls = video.isTall ? 0 : BoardLayout.controlsHeight
+        #expect(abs(layout.videoSize.height + layout.boardWidth + 2 * BoardLayout.gap + controls - size.height) < 0.01)
         #expect(layout.cellSize >= 24)
     }
 }

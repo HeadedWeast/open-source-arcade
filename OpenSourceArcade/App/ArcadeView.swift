@@ -5,12 +5,14 @@ enum Game: CaseIterable {
     case blocks
     case merge
     case tiles
+    case network
 
     var name: String {
         switch self {
         case .blocks: "Open Blocks"
         case .merge: "Open Merge"
         case .tiles: "Open 2048"
+        case .network: "Open Network"
         }
     }
 
@@ -19,6 +21,7 @@ enum Game: CaseIterable {
         case .blocks: "Fill rows and columns to clear them."
         case .merge: "Drop pieces, and match them to make bigger ones."
         case .tiles: "Slide the tiles, and match numbers to double them."
+        case .network: "Turn the cables to connect every computer."
         }
     }
 }
@@ -32,6 +35,7 @@ struct ArcadeView: View {
     /// Not observed here, because it changes with every frame.
     let merge: MergeStore
     @ObservedObject var tiles: TilesStore
+    @ObservedObject var network: NetworkStore
     @State private var playing: Game?
 
     var body: some View {
@@ -48,6 +52,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .tiles:
                 TilesView(store: tiles) { show(nil) }
+                    .transition(.opacity)
+            case .network:
+                NetworkView(store: network) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -68,6 +75,9 @@ struct ArcadeView: View {
         case .tiles:
             guard tiles.best > 0 else { return nil }
             return "Best \(tiles.best.formatted()) on \(tiles.gridSize)×\(tiles.gridSize)"
+        case .network:
+            guard network.solved > 0 else { return nil }
+            return "\(network.solved.formatted()) solved on \(network.gridSize)×\(network.gridSize)"
         }
     }
 }

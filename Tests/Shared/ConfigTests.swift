@@ -28,6 +28,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     tiles.video = .tallRight
     let three = GameConfig(name: "Big", settings: tiles)
     #expect(try GameConfig<TilesSettings>(file: three.file).settings == tiles)
+
+    var network = NetworkSettings()
+    network.gridSize = 11
+    network.wraps = true
+    let four = GameConfig(name: "Office", settings: network)
+    #expect(try GameConfig<NetworkSettings>(file: four.file).settings == network)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -76,6 +82,9 @@ func otherFilesAreRefused(text: String) {
 
     let tiles = try GameConfig<TilesSettings>(file: file(#"{"game":"open-2048","name":"x","settings":{"gridSize":900,"newTiles":0}}"#))
     #expect(tiles.settings == TilesSettings())
+
+    let network = try GameConfig<NetworkSettings>(file: file(#"{"game":"open-network","name":"x","settings":{"gridSize":2,"wraps":"no"}}"#))
+    #expect(network.settings == NetworkSettings())
 }
 
 @Test func longNamesAreCut() {

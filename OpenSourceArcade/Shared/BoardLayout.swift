@@ -1,8 +1,8 @@
 import CoreGraphics
 
-/// Sizes the board so a picture-in-picture video at the top of the screen only ever covers
-/// the score. `ScreenLayout` does the same for Open Blocks.
-struct TilesLayout {
+/// Sizes a square board so a picture-in-picture video at the top of the screen only ever covers
+/// the score. `ScreenLayout` does the same for Open Blocks, which has a tray too.
+struct BoardLayout {
     static let controlsHeight: CGFloat = 64
     /// The thickness of the board's edge.
     static let border: CGFloat = 6

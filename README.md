@@ -6,6 +6,7 @@ SwiftUI with no dependencies.
 - **Open Blocks**: place shapes on a grid, and fill rows and columns to clear them.
 - **Open Merge**: drop round pieces into a container, and match them to make bigger ones.
 - **Open 2048**: slide numbered tiles, and match them to double them.
+- **Open Network**: turn cables to connect every computer to the server.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -97,6 +98,18 @@ Each merge scores the number it makes. In Settings, choose a grid from 4×4 to 1
 **Room for a video**, as in Open Blocks. Each grid size and number of new tiles has its own
 best score.
 
+## Open Network
+
+- Tap a tile to turn it a quarter clockwise. Touch and hold to lock one you're sure of, or
+  unlock it.
+- Cables light up when they're connected to the server, the stack of three boxes.
+- Connect every tile to solve the puzzle. There's just enough cable, with no loops. Some
+  puzzles have more than one answer, and any of them counts.
+
+Turning the same tile several times in a row is one move, and when you finish you see the
+fewest moves it could take. In Settings, choose a grid from 5×5 to 11×11, whether **Cables
+Wrap Around** to the opposite side, and **Room for a video**, as in Open Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. If you change the settings back
@@ -143,6 +156,7 @@ swift test
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
 - `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift` for firm pieces, and `MergeLiquid.swift` for soft ones.
 - `OpenSourceArcade/Games/Open2048`: the same for Open 2048. The rules are in `TilesGame.swift`.
+- `OpenSourceArcade/Games/OpenNetwork`: the same for Open Network. Puzzles are made in `NetworkGame.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 
@@ -157,7 +171,9 @@ when you press Run in Xcode.
 ## Credits
 
 Open 2048 is based on [2048](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli, with
-code and artwork of its own.
+code and artwork of its own. Open Network is a new take on a puzzle that's been made many
+times since the 1990s, such as NetWalk and
+[Net](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) by Simon Tatham.
 
 Some themes are based on these color schemes:
 [Nord](https://www.nordtheme.com), [Dracula](https://draculatheme.com),

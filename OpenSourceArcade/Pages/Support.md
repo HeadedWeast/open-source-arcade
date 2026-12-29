@@ -56,6 +56,16 @@ Each tile can merge once per swipe, so 2, 2 and 4 become 4 and 4. Swipe again to
 
 Each grid size, and each choice under **New tiles per swipe**, has its own best score. Switch back to see the other one.
 
+## Open Network
+
+### A tile won't turn
+
+It may be locked, which shows as a small lock in its corner. Touch and hold it to unlock it.
+
+### Everything looks right, but it isn't solved
+
+Look for a cable that isn't lit. Every tile has to be connected to the server, not only the computers.
+
 ## Configs
 
 ### I can't import a config

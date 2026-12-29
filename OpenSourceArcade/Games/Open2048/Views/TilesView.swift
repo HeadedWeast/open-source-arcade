@@ -14,8 +14,8 @@ struct TilesView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Only the score goes in the video area. See `TilesLayout`.
-            let layout = TilesLayout(size: proxy.size, gridSize: store.gridSize, video: video)
+            // Only the score goes in the video area. See `BoardLayout`.
+            let layout = BoardLayout(size: proxy.size, gridSize: store.gridSize, video: video)
             VStack(spacing: 0) {
                 if video.isTall {
                     HStack(spacing: 0) {
@@ -33,7 +33,7 @@ struct TilesView: View {
                         .frame(height: layout.videoSize.height)
                 }
                 board(layout)
-                    .padding(.vertical, TilesLayout.gap)
+                    .padding(.vertical, BoardLayout.gap)
                 if !video.isTall {
                     controls
                         .padding(.horizontal, 18)
@@ -84,7 +84,7 @@ struct TilesView: View {
             Spacer(minLength: 0)
             IconButton(icon: "arrow.counterclockwise", label: "New game") { confirmingRestart = true }
         }
-        .frame(height: TilesLayout.controlsHeight)
+        .frame(height: BoardLayout.controlsHeight)
     }
 
     /// The controls when they're beside a vertical video.
@@ -97,7 +97,7 @@ struct TilesView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func board(_ layout: TilesLayout) -> some View {
+    private func board(_ layout: BoardLayout) -> some View {
         let cell = layout.cellSize
         return ZStack(alignment: .topLeading) {
             VStack(spacing: 0) {
@@ -128,9 +128,9 @@ struct TilesView: View {
             .id(store.games)
         }
         .frame(width: layout.boardWidth, height: layout.boardWidth, alignment: .topLeading)
-        .padding(TilesLayout.border)
+        .padding(BoardLayout.border)
         .background(theme.board, in: .rect(cornerRadius: 14))
-        .padding(-TilesLayout.border)
+        .padding(-BoardLayout.border)
         .overlay {
             if let message {
                 Text(message)
