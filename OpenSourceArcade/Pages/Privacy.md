@@ -2,7 +2,7 @@
 
 Last updated December 28, 2026
 
-Open Source Arcade doesn't collect any personal information. There are no accounts, ads, analytics or trackers, and we don't run a server.
+OSA (Open Source Arcade) doesn't collect any personal information. There are no accounts, ads, analytics or trackers, and we don't run a server.
 
 ## What stays on your iPhone
 
@@ -16,11 +16,11 @@ Tips are optional and paid through the App Store. Apple handles the payment unde
 
 ## Links and getting in touch
 
-Open Source Arcade links to GitHub. If you open a link or post there, [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies, and anything you post is public. We only use what you post to help you and improve the game.
+OSA links to GitHub. If you open a link or post there, [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies, and anything you post is public. We only use what you post to help you and improve the game.
 
 ## Deleting your data
 
-Delete Open Source Arcade from your iPhone to delete everything it has saved there. Copies in your backups stay until those backups are deleted or replaced. We hold nothing about you to delete, and you can remove your own posts on GitHub.
+Delete OSA from your iPhone to delete everything it has saved there. Copies in your backups stay until those backups are deleted or replaced. We hold nothing about you to delete, and you can remove your own posts on GitHub.
 
 ## Changes and questions
 

@@ -41,6 +41,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     mines.noGuessing = false
     let five = GameConfig(name: "Danger", settings: mines)
     #expect(try GameConfig<MinesSettings>(file: five.file).settings == mines)
+
+    var solitaire = SolitaireSettings()
+    solitaire.drawCount = 3
+    solitaire.isWinnable = false
+    let six = GameConfig(name: "Vegas", settings: solitaire)
+    #expect(try GameConfig<SolitaireSettings>(file: six.file).settings == solitaire)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -95,6 +101,9 @@ func otherFilesAreRefused(text: String) {
 
     let mines = try GameConfig<MinesSettings>(file: file(#"{"game":"open-mines","name":"x","settings":{"gridSize":99,"amount":"lots"}}"#))
     #expect(mines.settings == MinesSettings())
+
+    let solitaire = try GameConfig<SolitaireSettings>(file: file(#"{"game":"solitaire","name":"x","settings":{"drawCount":2,"isWinnable":5}}"#))
+    #expect(solitaire.settings == SolitaireSettings())
 }
 
 @Test func longNamesAreCut() {

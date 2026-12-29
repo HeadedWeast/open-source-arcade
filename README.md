@@ -1,4 +1,4 @@
-# Open Source Arcade
+# OSA: Open Source Arcade
 
 Classic game ideas for iPhone, free and without ads. It's open source, written in
 SwiftUI with no dependencies.
@@ -8,6 +8,7 @@ SwiftUI with no dependencies.
 - **2048**: slide numbered tiles, and match them to double them.
 - **Network**: turn cables to connect every computer to the server.
 - **Mines**: use the numbers to find every mine.
+- **Solitaire**: sort the cards by suit, with deals that can always be won.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -126,6 +127,21 @@ be finished by logic. In Settings, choose a grid from 8×8 to 14×14, how many m
 and **Room for a video**, as in Blocks. Each combination has its own best time, and the
 clock stops while settings are open or you're in another app.
 
+## Solitaire
+
+- Build each suit from ace to king in the spaces at the top left.
+- In the columns, put cards on ones that are one higher and the other color. Only a king can
+  go in an empty column.
+- Tap a card to send it to the best place, or drag it. You can move several at once.
+- Tap the pile at the top right for more cards. When it runs out, tap it again to go back
+  through them, as often as you like.
+- Undo goes back as far as you want. Once every card is face up, **Finish** plays the rest.
+
+With **Always Winnable**, the app plays each deal through before you see it, to make sure that
+it can be won. You can still get stuck, but undo or restarting the deal gives you another go.
+In Settings, choose whether to draw 1 card at a time or 3, and **Room for a video**, as in
+Blocks. Each combination has its own best time.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. If you change the settings back
@@ -180,6 +196,7 @@ swift test
 - `OpenSourceArcade/Games/Open2048`: the same for 2048. The rules are in `TilesGame.swift`.
 - `OpenSourceArcade/Games/OpenNetwork`: the same for Network. Puzzles are made in `NetworkGame.swift`.
 - `OpenSourceArcade/Games/OpenMines`: the same for Mines. Boards are made and checked in `MinesMaker.swift`.
+- `OpenSourceArcade/Games/Solitaire`: the same for Solitaire. Deals are checked in `SolitaireSolver.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 

@@ -10,10 +10,10 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top) {
-                    Text("Open Source\nArcade")
-                        .font(.system(.largeTitle, design: .rounded).bold())
-                        .accessibilityLabel("Open Source Arcade")
+                HStack {
+                    Text("OSA")
+                        .font(.system(size: 52, weight: .heavy, design: .rounded))
+                        .accessibilityLabel("OSA: Open Source Arcade")
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     IconButton(icon: "gearshape.fill", label: "Settings") { showingSettings = true }
@@ -68,6 +68,7 @@ struct HomeView: View {
         case .tiles: TilesPicture()
         case .network: NetworkPicture()
         case .mines: MinesPicture()
+        case .solitaire: SolitairePicture()
         }
     }
 }

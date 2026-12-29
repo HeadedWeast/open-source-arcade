@@ -147,7 +147,7 @@ struct ConfigsView<Settings: GameSettings>: View {
         } catch ConfigError.otherGame {
             problem = "That config is for a different game. Import it from that game's settings."
         } catch {
-            problem = "That file isn't a config from Open Source Arcade."
+            problem = "That file isn't a config from OSA."
         }
     }
 

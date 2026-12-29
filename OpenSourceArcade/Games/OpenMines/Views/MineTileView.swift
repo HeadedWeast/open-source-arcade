@@ -64,15 +64,6 @@ struct MineTileView: View, Equatable {
     }
 }
 
-private extension Color {
-    /// Easier to read on a dark tile.
-    var lighter: Color {
-        let color = resolve(in: EnvironmentValues())
-        func lift(_ part: Float) -> Double { Double(part + (1 - part) * 0.35) }
-        return Color(red: lift(color.red), green: lift(color.green), blue: lift(color.blue))
-    }
-}
-
 /// A round mine with eight spikes.
 struct MineShape: SwiftUI.Shape {
     func path(in rect: CGRect) -> Path {

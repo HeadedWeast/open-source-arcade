@@ -7,6 +7,7 @@ struct OpenSourceArcadeApp: App {
     @StateObject private var tiles = TilesStore()
     @StateObject private var network = NetworkStore()
     @StateObject private var mines = MinesStore()
+    @StateObject private var solitaire = SolitaireStore()
 
     init() {
         Task { await TipJar.shared.finishLateTips() }
@@ -15,7 +16,9 @@ struct OpenSourceArcadeApp: App {
     var body: some Scene {
         WindowGroup {
             Themed {
-                ArcadeView(blocks: blocks, merge: merge, tiles: tiles, network: network, mines: mines)
+                ArcadeView(
+                    blocks: blocks, merge: merge, tiles: tiles, network: network, mines: mines, solitaire: solitaire
+                )
             }
         }
     }

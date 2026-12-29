@@ -7,6 +7,7 @@ enum Game: CaseIterable {
     case tiles
     case network
     case mines
+    case solitaire
 
     var name: String {
         switch self {
@@ -15,6 +16,7 @@ enum Game: CaseIterable {
         case .tiles: "2048"
         case .network: "Network"
         case .mines: "Mines"
+        case .solitaire: "Solitaire"
         }
     }
 
@@ -25,6 +27,7 @@ enum Game: CaseIterable {
         case .tiles: "Slide the tiles, and match numbers to double them."
         case .network: "Turn the cables to connect every computer."
         case .mines: "Use the numbers to find every mine."
+        case .solitaire: "Sort the cards by suit, from ace to king."
         }
     }
 }
@@ -40,6 +43,7 @@ struct ArcadeView: View {
     @ObservedObject var tiles: TilesStore
     @ObservedObject var network: NetworkStore
     @ObservedObject var mines: MinesStore
+    @ObservedObject var solitaire: SolitaireStore
     @State private var playing: Game?
 
     var body: some View {
@@ -62,6 +66,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .mines:
                 MinesView(store: mines) { show(nil) }
+                    .transition(.opacity)
+            case .solitaire:
+                SolitaireView(store: solitaire) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -88,6 +95,9 @@ struct ArcadeView: View {
         case .mines:
             guard mines.best > 0 else { return nil }
             return "Best \(MinesView.time(mines.best)) on \(mines.gridSize)×\(mines.gridSize)"
+        case .solitaire:
+            guard solitaire.best > 0 else { return nil }
+            return "Best \(MinesView.time(solitaire.best)), drawing \(solitaire.drawCount)"
         }
     }
 }

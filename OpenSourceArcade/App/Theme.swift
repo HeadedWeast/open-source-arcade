@@ -145,3 +145,12 @@ extension Color {
         )
     }
 }
+
+extension Color {
+    /// Easier to read on a dark tile or card.
+    var lighter: Color {
+        let color = resolve(in: EnvironmentValues())
+        func lift(_ part: Float) -> Double { Double(part + (1 - part) * 0.35) }
+        return Color(red: lift(color.red), green: lift(color.green), blue: lift(color.blue))
+    }
+}

@@ -84,6 +84,16 @@ It may have a flag on it. Touch and hold it to take the flag off. If the flag bu
 
 Turn on **No Guessing** in the game's settings. Then every board can be finished by logic, though some take careful comparing of two numbers that share tiles.
 
+## Solitaire
+
+### I'm stuck
+
+Undo as far back as you like, or tap the new game button and choose **Restart This Deal**. With **Always Winnable** on, there's a way to win every deal from the start, but not from every position you can get into.
+
+### A card won't move
+
+Cards go on one that's one higher and the other color, and only a king can go in an empty column. When drawing 3, only the top card of the three can be played.
+
 ## Configs
 
 ### I can't import a config
@@ -102,4 +112,4 @@ Apple handles refunds. Ask for one at [reportaproblem.apple.com](https://reporta
 
 ### I want to erase everything
 
-Delete Open Source Arcade from your iPhone. This erases all your games, scores, settings and pieces.
+Delete OSA from your iPhone. This erases all your games, scores, settings and pieces.

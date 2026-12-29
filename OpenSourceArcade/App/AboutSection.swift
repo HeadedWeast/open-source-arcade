@@ -7,7 +7,7 @@ struct AboutSection: View {
 
     var body: some View {
         Section {
-            Text("Open Source Arcade is free and open source, with no ads. Anyone can read the code, suggest changes, add a game or make their own version.")
+            Text("OSA stands for Open Source Arcade. It's free and open source, with no ads. Anyone can read the code, suggest changes, add a game or make their own version.")
             Link(destination: Self.sourceCode) {
                 Label("View on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
             }
@@ -66,7 +66,7 @@ struct AboutSection: View {
 
     private var message: String {
         switch tipJar.outcome {
-        case .thanks: "Your tip helps keep Open Source Arcade free, with no ads."
+        case .thanks: "Your tip helps keep OSA free, with no ads."
         case .pending: "Your tip will go through once it's approved."
         case .unavailable: "The App Store can't be reached, or tips aren't set up yet. Please try again later."
         case .failed: "Something went wrong with the App Store. Please try again later."
