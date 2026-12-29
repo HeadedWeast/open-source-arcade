@@ -6,7 +6,9 @@ Open Source Arcade doesn't collect any personal information. There are no accoun
 
 ## What stays on your iPhone
 
-Your games, best scores, settings and any pieces you make are saved on your iPhone so they're there next time. We can't see them. If you back up your iPhone, they may be included in that backup, which is handled by Apple.
+Your games, best scores, settings, configs and any pieces you make are saved on your iPhone so they're there next time. We can't see them. If you back up your iPhone, they may be included in that backup, which is handled by Apple.
+
+If you share a config, its file holds only its name and that game's settings, including any pieces you made. It goes only where you send it.
 
 ## Tips
 

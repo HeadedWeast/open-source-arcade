@@ -7,9 +7,11 @@ let package = Package(
     name: "OpenSourceArcade",
     platforms: [.iOS(.v17), .macOS(.v14)],
     targets: [
-        .target(name: "OpenBlocks", path: "OpenSourceArcade/Games/OpenBlocks/Rules"),
-        .testTarget(name: "OpenBlocksTests", dependencies: ["OpenBlocks"], path: "Tests/OpenBlocks"),
-        .target(name: "OpenMerge", path: "OpenSourceArcade/Games/OpenMerge/Rules"),
-        .testTarget(name: "OpenMergeTests", dependencies: ["OpenMerge"], path: "Tests/OpenMerge"),
+        .target(name: "GameRules", path: "OpenSourceArcade", exclude: [
+            "App", "Assets.xcassets", "Pages", "PrivacyInfo.xcprivacy", "Games/OpenBlocks/Views", "Games/OpenMerge/Views",
+        ], sources: ["Shared", "Games/OpenBlocks/Rules", "Games/OpenMerge/Rules"]),
+        .testTarget(name: "OpenBlocksTests", dependencies: ["GameRules"], path: "Tests/OpenBlocks"),
+        .testTarget(name: "OpenMergeTests", dependencies: ["GameRules"], path: "Tests/OpenMerge"),
+        .testTarget(name: "SharedTests", dependencies: ["GameRules"], path: "Tests/Shared"),
     ]
 )

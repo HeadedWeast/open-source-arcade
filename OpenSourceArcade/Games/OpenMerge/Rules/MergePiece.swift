@@ -4,6 +4,8 @@ struct MergePiece: Codable, Equatable, Identifiable {
     static let levels = 1...10
     /// How long a merged piece takes to grow to its full size, in seconds.
     static let growingTime = 0.12
+    /// The growth of a piece that has pushed its neighbors out of the way and settled in.
+    static let settledGrowth = 4.0
 
     var id: Int
     var level: Int
@@ -14,8 +16,9 @@ struct MergePiece: Codable, Equatable, Identifiable {
     /// In radians, and radians per second.
     var angle = 0.0
     var spin = 0.0
-    /// From 0, when it's just been merged, to 1.
-    var growth = 1.0
+    /// From 0, when it's just been merged, to 1 at full size. It carries on to
+    /// `settledGrowth`, and pushes gently until then.
+    var growth = settledGrowth
     /// Whether it has touched the floor or another piece yet.
     var hasLanded = false
     /// How long it's been sticking out of the container, in seconds.

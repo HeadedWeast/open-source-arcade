@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BlocksSettingsView: View {
     @ObservedObject var store: BlocksStore
-    @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
     @AppStorage(DragLayout.speedKey) private var dragSpeed = DragLayout.defaultSpeed
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
@@ -10,6 +9,8 @@ struct BlocksSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                ConfigsSection(settings: $store.config)
+
                 Section {
                     Picker("Grid size", selection: $store.gridSize) {
                         ForEach(Board.sizes, id: \.self) { size in
@@ -38,56 +39,20 @@ struct BlocksSettingsView: View {
                     Text("In a game you've started, this changes once you've placed the pieces you have.")
                 }
 
-                Section {
-                    Picker("Which pieces you get", selection: $store.dealStyle) {
-                        Text("Random").tag(DealStyle.random)
-                        Text("Helpful").tag(DealStyle.helpful)
-                        Text("Starts Easy").tag(DealStyle.startsEasy)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                } header: {
-                    Text("Which pieces you get")
-                } footer: {
-                    switch store.dealStyle {
-                    case .random:
-                        Text("Any piece can come up. There's always a way to place the whole set, unless you play with one at a time. Each style keeps its own game and best score.")
-                    case .helpful:
-                        Text("Mostly pieces that clear the most lines, or help fill them. Each style keeps its own game and best score.")
-                    case .startsEasy:
-                        Text("Helpful at first, then more and more random as you get closer to your best score. Each style keeps its own game and best score.")
+                DealStyleSection(style: $store.dealStyle) { style in
+                    switch style {
+                    case .random: "Any piece can come up. There's always a way to place the whole set, unless you play with one at a time."
+                    case .helpful: "Mostly pieces that clear the most lines, or help fill them."
+                    case .startsEasy: "Helpful at first, then more and more random as you get closer to your best score."
                     }
                 }
 
-                Section {
-                    Picker("Video", selection: $video) {
-                        Text("Wide").tag(VideoSpace.wide)
-                        Text("Vertical, left").tag(VideoSpace.tallLeft)
-                        Text("Vertical, right").tag(VideoSpace.tallRight)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                } header: {
-                    Text("Room for a video")
-                } footer: {
-                    Text("Keeps the grid and pieces clear of a picture-in-picture video at the top of the screen.")
-                }
+                VideoSection()
 
-                Section {
-                    HStack(spacing: 12) {
-                        Slider(value: $dragSpeed, in: 0...1, step: 0.05) {
-                            Text("Drag speed")
-                        }
-                        Text(dragSpeed, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
-                            .frame(minWidth: 52, alignment: .trailing)
-                            .accessibilityHidden(true)
-                    }
-                } header: {
-                    Text("Drag speed")
-                } footer: {
-                    Text("How far pieces pull ahead of your finger. At 0% they move exactly with it.")
-                }
+                SliderSection(
+                    title: "Drag speed", value: $dragSpeed,
+                    footer: "How far pieces pull ahead of your finger. At 0% they move exactly with it."
+                )
 
                 Section("Theme") {
                     ThemePicker()

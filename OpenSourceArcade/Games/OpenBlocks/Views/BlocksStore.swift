@@ -82,6 +82,29 @@ final class BlocksStore: ObservableObject {
         }
     }
 
+    /// Everything that's saved in a config.
+    var config: BlocksSettings {
+        get {
+            var config = BlocksSettings()
+            config.gridSize = gridSize
+            config.pieceCount = pieceCount
+            config.dealStyle = dealStyle
+            config.customPieces = options.custom
+            config.dragSpeed = defaults.object(forKey: DragLayout.speedKey) as? Double ?? DragLayout.defaultSpeed
+            config.video = defaults.string(forKey: VideoSpace.settingKey).flatMap(VideoSpace.init) ?? .wide
+            return config
+        }
+        set {
+            options.custom = newValue.customPieces
+            saveCustomPieces()
+            defaults.set(newValue.dragSpeed, forKey: DragLayout.speedKey)
+            defaults.set(newValue.video.rawValue, forKey: VideoSpace.settingKey)
+            dealStyle = newValue.dealStyle
+            gridSize = newValue.gridSize
+            pieceCount = newValue.pieceCount
+        }
+    }
+
     func place(slot: Int, at cell: Cell) {
         var board = game.board
         if let shape = game.tray[slot], let cells = board.cells(for: shape, at: cell) {

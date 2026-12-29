@@ -26,11 +26,25 @@ Every set can be solved when you get it, but the order and the spots you choose 
 
 ### Two matching pieces didn't merge
 
-They need to be the same size and touch each other. Count the dots to check they match.
+They need to be the same size and touch each other. Count the dots, or compare the emoji, to check they match.
 
 ### My game ended suddenly
 
 The game ends when a piece stays above the top of the container for more than a moment. The line at the top turns red as a warning.
+
+### My game or best score changed
+
+Each container size, and each choice under **Which pieces you get**, keeps its own game and best score. Switch back to see the other one.
+
+## Configs
+
+### I can't import a config
+
+Save the file to the Files app first. Then open that game's settings, go to **Configs** and tap **Import a Config**. A config only works in the game it was made for.
+
+### Using a config changed my settings
+
+A config replaces all of the game's settings, and in Open Blocks your own pieces too. If you chose to save yours first, they're in the list as **My Settings**.
 
 ## Everything else
 

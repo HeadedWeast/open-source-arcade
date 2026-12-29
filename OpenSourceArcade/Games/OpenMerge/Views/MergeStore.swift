@@ -1,14 +1,23 @@
 import SwiftUI
 
-/// Holds the current game of Open Merge, and keeps it moving.
+/// Holds the current game of Open Merge, and keeps it moving. Each container size and
+/// style keeps its own saved game and best score.
 @MainActor
 final class MergeStore: ObservableObject {
     @Published private(set) var game: MergeGame
     @Published private(set) var best: Int
+    /// The room for a video is shared by every game, so `video` isn't used here. See `config`.
+    @Published private var current: MergeSettings
 
     private let defaults: UserDefaults
-    private static let gameKey = "merge-game"
-    private static let bestKey = "merge-best"
+    private static let settingsKey = "merge-settings"
+    private static func gameKey(_ settings: MergeSettings) -> String {
+        "merge-game-\(settings.size.rawValue)-\(settings.style.rawValue)"
+    }
+    private static func bestKey(_ settings: MergeSettings) -> String {
+        "merge-best-\(settings.size.rawValue)-\(settings.style.rawValue)"
+    }
+
     /// When the pieces last moved, and time that's passed since but wasn't a whole step.
     private var lastMoved: Date?
     private var leftover = 0.0
@@ -17,10 +26,55 @@ final class MergeStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let game = defaults.data(forKey: Self.gameKey)
+        // Before there were settings, there was only one game.
+        for (old, new) in [("merge-game", Self.gameKey(.init())), ("merge-best", Self.bestKey(.init()))] {
+            guard let value = defaults.object(forKey: old) else { continue }
+            if defaults.object(forKey: new) == nil { defaults.set(value, forKey: new) }
+            defaults.removeObject(forKey: old)
+        }
+        let settings = defaults.data(forKey: Self.settingsKey)
+            .flatMap { try? JSONDecoder().decode(MergeSettings.self, from: $0) } ?? MergeSettings()
+        current = settings
+        (game, best) = Self.load(settings, from: defaults)
+    }
+
+    private static func load(_ settings: MergeSettings, from defaults: UserDefaults) -> (MergeGame, Int) {
+        let game = defaults.data(forKey: gameKey(settings))
             .flatMap { try? JSONDecoder().decode(MergeGame.self, from: $0) } ?? MergeGame()
-        self.game = game
-        best = max(game.score, defaults.integer(forKey: Self.bestKey))
+        return (game, max(game.score, defaults.integer(forKey: bestKey(settings))))
+    }
+
+    /// Changing the size or style saves the current game and picks up the other one.
+    /// Everything else applies to the game that's being played.
+    var settings: MergeSettings {
+        get { current }
+        set {
+            guard newValue != current else { return }
+            let isOtherGame = Self.gameKey(newValue) != Self.gameKey(current)
+            if isOtherGame { save() }
+            current = newValue
+            defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.settingsKey)
+            if isOtherGame {
+                (game, best) = Self.load(newValue, from: defaults)
+                early = nil
+            }
+            lastMoved = nil
+            // Pieces may squash more or less now.
+            game.wake()
+        }
+    }
+
+    /// Everything that's saved in a config.
+    var config: MergeSettings {
+        get {
+            var config = current
+            config.video = defaults.string(forKey: VideoSpace.settingKey).flatMap(VideoSpace.init) ?? .wide
+            return config
+        }
+        set {
+            defaults.set(newValue.video.rawValue, forKey: VideoSpace.settingKey)
+            settings = newValue
+        }
     }
 
     func drop(at x: Double) {
@@ -29,7 +83,7 @@ final class MergeStore: ObservableObject {
             return
         }
         early = nil
-        game.drop(at: x)
+        game.drop(at: x, in: current.world, style: current.style, best: best)
         lastMoved = nil
         save()
     }
@@ -44,7 +98,7 @@ final class MergeStore: ObservableObject {
 
         var game = game
         while leftover >= MergePhysics.step {
-            game.step()
+            game.step(in: current.world)
             leftover -= MergePhysics.step
         }
         let isFinished = game.isOver || game.isStill
@@ -62,7 +116,7 @@ final class MergeStore: ObservableObject {
     }
 
     func save() {
-        defaults.set(best, forKey: Self.bestKey)
-        defaults.set(try? JSONEncoder().encode(game), forKey: Self.gameKey)
+        defaults.set(best, forKey: Self.bestKey(current))
+        defaults.set(try? JSONEncoder().encode(game), forKey: Self.gameKey(current))
     }
 }

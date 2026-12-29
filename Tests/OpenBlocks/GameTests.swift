@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import OpenBlocks
+@testable import GameRules
 
 private let single = Shape(["#"], color: 0)
 
@@ -408,13 +408,13 @@ private func checkSets(size: Int, count: Int, style: DealStyle) throws {
 
 @Test func helpFadesOnTheWayToTheBestScore() {
     let easy = DealOptions(style: .startsEasy, best: 1000)
-    #expect(easy.help(atScore: 0) == DealOptions.mostHelp)
-    #expect(abs(easy.help(atScore: 500) - DealOptions.mostHelp / 2) < 0.001)
+    #expect(easy.help(atScore: 0) == DealStyle.mostHelp)
+    #expect(abs(easy.help(atScore: 500) - DealStyle.mostHelp / 2) < 0.001)
     #expect(easy.help(atScore: 1000) == 0)
     #expect(easy.help(atScore: 1500) == 0)
     // A first game has no best score to beat, and still starts easy.
     #expect(DealOptions(style: .startsEasy, best: 10).help(atScore: 10) > 0.75)
-    #expect(DealOptions(style: .helpful, best: 1000).help(atScore: 5000) == DealOptions.mostHelp)
+    #expect(DealOptions(style: .helpful, best: 1000).help(atScore: 5000) == DealStyle.mostHelp)
     #expect(DealOptions(best: 1000).help(atScore: 0) == 0)
 }
 

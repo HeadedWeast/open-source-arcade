@@ -62,6 +62,8 @@ speed** in Settings changes how much farther.
 
 ## Open Merge
 
+### How to play
+
 - Slide to aim, and let go to drop the piece. **Next** shows the one after it.
 - Two pieces of the same size that touch become one of the next size. The dots show
   a piece's size, from 1 to 10.
@@ -69,6 +71,21 @@ speed** in Settings changes how much farther.
 - The game ends when a piece stays above the top of the container.
 
 Making a piece scores 2 points for size 2, and twice as much for each size after that.
+
+### Settings
+
+- **Pieces**: circles in your theme's colors, or emoji. Tap an emoji to change it.
+- **Rigidity**: how much pieces squash when they hit something.
+- **Bounciness**: how much they bounce.
+- **Container size** and **Which pieces you get**, which each keep their own game and
+  best score.
+- **Room for a video**, as in Open Blocks.
+
+## Configs
+
+A config is all of a game's settings together, with a name. In a game's settings, open
+**Configs** to save yours, share one as a file, or import one from the Files app. Each
+game comes with Weast's Config. Themes aren't included.
 
 ## Themes
 
@@ -102,10 +119,12 @@ swift test
 - `OpenSourceArcade/Games/OpenBlocks`: the rules and the interface. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
 - `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift`.
+- `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 
 To add a game, make a folder for it in `Games` and add it to `Game` in `ArcadeView.swift`.
 Start the names of its saved data with the game's name, and use your own artwork and sounds.
+To give it configs, put its settings in a type that follows `GameSettings`.
 
 To take tips in your own version, create a consumable in App Store Connect and put its
 ID in `TipJar.swift` and `OpenSourceArcade.storekit`, which stands in for the App Store

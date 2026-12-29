@@ -1,18 +1,5 @@
 import CoreGraphics
 
-/// The space to leave for a picture-in-picture video.
-enum VideoSpace: String, CaseIterable {
-    static let settingKey = "videoSpace"
-
-    /// A widescreen video across the top.
-    case wide
-    /// A vertical video in a top corner, with the tray beside it.
-    case tallLeft
-    case tallRight
-
-    var isTall: Bool { self != .wide }
-}
-
 /// Sizes the game so a picture-in-picture video at the top of the screen only
 /// ever covers the score.
 ///

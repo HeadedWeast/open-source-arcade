@@ -1,10 +1,10 @@
 /// The rules of Open Merge: pieces drop into a container, and two of the same size
 /// that touch become one of the next size up.
 struct MergeGame: Codable, Equatable {
-    static let width = 100.0
-    static let height = 130.0
     /// The game ends when a piece stays above this line. Pieces are dropped from there.
     static let line = 20.0
+    /// Stands in for the best score until there's a higher one. See `DealStyle.help`.
+    static let firstGoal = 1500
     /// How long a piece can stay above the line, in seconds.
     static let timeAllowedOver = 1.5
     static let timeBetweenDrops = 0.45
@@ -43,9 +43,9 @@ struct MergeGame: Codable, Equatable {
     }
 
     /// The closest place to `x` where the current piece fits between the walls.
-    func dropPosition(near x: Double) -> Double {
+    func dropPosition(near x: Double, in world: MergeWorld) -> Double {
         let radius = MergePiece.radius(ofLevel: current)
-        return min(max(x, radius), Self.width - radius)
+        return min(max(x, radius), world.width - radius)
     }
 
     /// Points for making a piece of this level. Each is worth twice the one before.
@@ -53,23 +53,50 @@ struct MergeGame: Codable, Equatable {
     static func points(forLevel level: Int) -> Int { 1 << (level - 1) }
 
     @discardableResult
-    mutating func drop(at x: Double) -> Bool {
+    mutating func drop(
+        at x: Double, in world: MergeWorld = MergeWorld(), style: DealStyle = .random, best: Int = 0
+    ) -> Bool {
         var random = SystemRandomNumberGenerator()
-        return drop(at: x, using: &random)
+        return drop(at: x, in: world, style: style, best: best, using: &random)
     }
 
     @discardableResult
-    mutating func drop(at x: Double, using random: inout some RandomNumberGenerator) -> Bool {
+    mutating func drop(
+        at x: Double, in world: MergeWorld = MergeWorld(), style: DealStyle = .random, best: Int = 0,
+        using random: inout some RandomNumberGenerator
+    ) -> Bool {
         guard canDrop else { return false }
         drops += 1
         pieces.append(MergePiece(
             id: (pieces.map(\.id).max() ?? 0) + 1, level: current,
-            x: dropPosition(near: x), y: Self.dropHeight(ofLevel: current)
+            x: dropPosition(near: x, in: world), y: Self.dropHeight(ofLevel: current)
         ))
         current = next
         next = Int.random(in: Self.newLevels, using: &random)
+        let help = style.help(score: score, best: best, firstGoal: Self.firstGoal)
+        if Double.random(in: 0..<1, using: &random) < help,
+           let level = helpfulLevels(in: world).randomElement(using: &random) {
+            next = level
+        }
         wait = Self.timeBetweenDrops
         return true
+    }
+
+    /// The levels of new pieces that could land straight on a match, not counting one
+    /// that the current piece is about to use.
+    func helpfulLevels(in world: MergeWorld) -> [Int] {
+        let open = Set(pieces.filter { Self.newLevels.contains($0.level) && isOpen($0, in: world) }.map(\.level))
+        let others = open.subtracting([current])
+        // Two in a row of the same are a match by themselves.
+        return (others.isEmpty ? [current] : others.sorted())
+    }
+
+    /// Whether a piece of the same level, dropped from right above, would reach this one.
+    private func isOpen(_ piece: MergePiece, in world: MergeWorld) -> Bool {
+        !pieces.contains {
+            $0.id != piece.id && $0.level != piece.level && $0.y < piece.y
+                && abs($0.x - piece.x) < $0.radius + piece.radius
+        }
     }
 
     /// Where a piece waits before it's dropped, just above the line.
@@ -77,15 +104,24 @@ struct MergeGame: Codable, Equatable {
         line - MergePiece.radius(ofLevel: level) - 1
     }
 
+    /// Lets resting pieces move again, after the container changed.
+    mutating func wake() {
+        for index in pieces.indices { pieces[index].timeResting = 0 }
+    }
+
     /// Moves everything forward by a short time, `MergePhysics.step`.
-    mutating func step() {
+    mutating func step(in world: MergeWorld = MergeWorld()) {
         guard !isOver else { return }
         let time = MergePhysics.step
         wait = max(0, wait - time)
-        merge(MergePhysics.move(&pieces))
+        let touching = MergePhysics.move(&pieces, in: world)
+        let supported = Set(touching.flatMap { [pieces[$0.0].id, pieces[$0.1].id] })
+        merge(touching)
 
         for index in pieces.indices {
-            pieces[index].growth = min(1, pieces[index].growth + time / MergePiece.growingTime)
+            pieces[index].growth = min(
+                MergePiece.settledGrowth, pieces[index].growth + time / MergePiece.growingTime
+            )
             let moved = max(abs(pieces[index].x - pieces[index].restX), abs(pieces[index].y - pieces[index].restY))
             if moved > 0.2 {
                 pieces[index].restX = pieces[index].x
@@ -95,7 +131,12 @@ struct MergeGame: Codable, Equatable {
                 pieces[index].timeResting += time
             }
             let isOverLine = pieces[index].hasLanded && pieces[index].y - pieces[index].radius < Self.line
-            pieces[index].timeOver = isOverLine ? pieces[index].timeOver + time : 0
+            // A piece that was knocked into the air doesn't count until it lands.
+            if !isOverLine {
+                pieces[index].timeOver = 0
+            } else if supported.contains(pieces[index].id) {
+                pieces[index].timeOver += time
+            }
             if pieces[index].timeOver > Self.timeAllowedOver { isOver = true }
         }
     }

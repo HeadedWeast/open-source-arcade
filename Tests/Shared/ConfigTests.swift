@@ -1,0 +1,71 @@
+import Foundation
+import Testing
+@testable import GameRules
+
+private func file(_ text: String) -> Data { Data(text.utf8) }
+
+@Test func sharedConfigsComeBackTheSame() throws {
+    var blocks = BlocksSettings.weast
+    blocks.pieceCount = 5
+    let one = GameConfig(name: "Five: hard/fast", settings: blocks)
+    let oneBack = try GameConfig<BlocksSettings>(file: one.file)
+    #expect(oneBack.settings == blocks && oneBack.name == one.name)
+    #expect(oneBack.id != one.id)
+    #expect(one.fileName == "Five- hard-fast (Open Blocks).json")
+
+    var merge = MergeSettings.weast
+    merge.look = .emoji
+    merge.bounce = 0.9
+    merge.setEmoji("🐙", forLevel: 10)
+    let two = GameConfig(name: "Octopus", settings: merge)
+    let twoBack = try GameConfig<MergeSettings>(file: two.file)
+    #expect(twoBack.settings == merge)
+}
+
+@Test func weastsConfigsAreValid() throws {
+    let blocks = try GameConfig<BlocksSettings>(file: GameConfig<BlocksSettings>.weast.file)
+    #expect(blocks.settings == BlocksSettings.weast)
+    let merge = try GameConfig<MergeSettings>(file: GameConfig<MergeSettings>.weast.file)
+    #expect(merge.settings == MergeSettings.weast)
+    #expect(BlocksSettings.weast.customPieces.first?.shape.cells.count == 9)
+}
+
+@Test func configsForAnotherGameAreRefused() {
+    let blocks = GameConfig<BlocksSettings>.weast.file
+    #expect { _ = try GameConfig<MergeSettings>(file: blocks) } throws: { $0 as? ConfigError == .otherGame }
+}
+
+@Test(arguments: ["", "hello", "[]", "{}", #"{"game":"open-blocks"}"#])
+func otherFilesAreRefused(text: String) {
+    #expect { _ = try GameConfig<BlocksSettings>(file: file(text)) } throws: { $0 as? ConfigError == .unreadable }
+}
+
+@Test func hugeFilesAreRefused() {
+    let spaces = Data(repeating: 32, count: GameConfig<BlocksSettings>.biggestFile)
+    let config = GameConfig<BlocksSettings>.weast.file + spaces
+    #expect(throws: ConfigError.self) { _ = try GameConfig<BlocksSettings>(file: config) }
+}
+
+@Test func badSettingsFallBackToTheDefaults() throws {
+    let blocks = try GameConfig<BlocksSettings>(file: file(#"""
+        {"game":"open-blocks","name":"  ","settings":{"gridSize":5000,"pieceCount":-1,"dealStyle":"cheat",
+        "dragSpeed":99,"video":7,"new":true,"customPieces":[
+        {"id":"090B9D93-9470-44DC-80A8-CA467371CE99","anyDirection":true,"shape":{"color":0,"cells":[{"row":0,"col":9000000000000000000}]}},
+        {"id":"090B9D93-9470-44DC-80A8-CA467371CE98","anyDirection":true,"shape":{"color":-4,"cells":[{"row":0,"col":0}]}},
+        {"id":"090B9D93-9470-44DC-80A8-CA467371CE97","anyDirection":true,"shape":{"color":1,"cells":[]}}]}}
+        """#))
+    #expect(blocks.settings == BlocksSettings())
+    #expect(blocks.name == "My Config")
+
+    let merge = try GameConfig<MergeSettings>(file: file(#"""
+        {"game":"open-merge","name":"x","settings":{"size":"endless","rigidity":-3,"bounce":50,"emoji":["a"],"look":"emoji"}}
+        """#))
+    #expect(merge.settings.look == .emoji)
+    #expect(merge.settings.world == MergeWorld())
+    #expect(merge.settings.emoji == MergeSettings.defaultEmoji)
+}
+
+@Test func longNamesAreCut() {
+    let config = GameConfig(name: String(repeating: "a", count: 5000) + "\n", settings: MergeSettings())
+    #expect(config.name.count == GameConfig<MergeSettings>.longestName)
+}

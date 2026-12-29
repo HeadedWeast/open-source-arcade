@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenMerge
+@testable import GameRules
 
 /// Runs until nothing is moving, or for this many seconds.
 private func settle(_ game: inout MergeGame, seconds: Double = 5) {
@@ -21,7 +21,7 @@ private func game(_ pieces: [(level: Int, x: Double, y: Double)]) -> MergeGame {
     #expect(game.current == next)
     settle(&game)
     #expect(game.isStill)
-    #expect(abs(game.pieces[0].y - (MergeGame.height - MergePiece.radius(ofLevel: level))) < 0.2)
+    #expect(abs(game.pieces[0].y - (MergeWorld().height - MergePiece.radius(ofLevel: level))) < 0.2)
     #expect(game.score == 0)
 }
 
@@ -30,7 +30,7 @@ private func game(_ pieces: [(level: Int, x: Double, y: Double)]) -> MergeGame {
         var game = MergeGame()
         game.drop(at: x)
         let piece = game.pieces[0]
-        #expect(piece.x - piece.radius >= 0 && piece.x + piece.radius <= MergeGame.width)
+        #expect(piece.x - piece.radius >= 0 && piece.x + piece.radius <= MergeWorld().width)
     }
 }
 
@@ -103,20 +103,89 @@ private func game(_ pieces: [(level: Int, x: Double, y: Double)]) -> MergeGame {
     #expect(try JSONDecoder().decode(MergeGame.self, from: saved) == game)
 }
 
-/// Drops pieces at random, and checks that nothing escapes. A piece that's growing can
-/// stick out by a hair until the next step.
-@Test(arguments: 0..<3)
-func piecesStayInTheContainer(_: Int) {
+/// Drops pieces at random, in the hardest and softest worlds, and checks that nothing escapes.
+@Test(arguments: [(0.0, 1.0), (1.0, 1.0), (0.8, 0.15)])
+func piecesStayInTheContainer(rigidity: Double, bounce: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: bounce)
     var game = MergeGame()
     var escaped = 0
     while !game.isOver, game.drops < 40 {
-        game.drop(at: .random(in: 0...MergeGame.width))
-        for _ in 0..<120 { game.step() }
+        game.drop(at: .random(in: 0...world.width), in: world)
+        for _ in 0..<120 { game.step(in: world) }
+        // Squashed pieces lean into the walls, but never by most of their size.
         escaped += game.pieces.filter {
-            !($0.x > $0.radius - 0.2 && $0.x < MergeGame.width - $0.radius + 0.2
-                && $0.y < MergeGame.height - $0.radius + 0.2 && $0.angle.isFinite)
+            !($0.x > $0.radius * 0.3 && $0.x < world.width - $0.radius * 0.3
+                && $0.y < world.height - $0.radius * 0.3 && $0.angle.isFinite)
         }.count
     }
     #expect(escaped == 0)
     #expect(game.merges > 5)
+}
+
+/// Drops one piece, and returns the most it squashed and the speed it bounced up at.
+private func land(rigidity: Double, bounce: Double) -> (squash: Double, speed: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: bounce)
+    var game = game([(5, 50, 20)])
+    var squash = 0.0, speed = 0.0
+    for _ in 0..<480 {
+        game.step(in: world)
+        squash = max(squash, game.pieces[0].y + game.pieces[0].radius - world.height)
+        speed = max(speed, -game.pieces[0].dy)
+    }
+    return (squash, speed)
+}
+
+@Test func softPiecesSquashMore() {
+    #expect(land(rigidity: 0, bounce: 0).squash > 3 * land(rigidity: 1, bounce: 0).squash)
+}
+
+@Test func bouncyPiecesBounceMore() {
+    let speeds = [0, 0.5, 1].map { land(rigidity: 0.8, bounce: $0).speed }
+    #expect(speeds[1] > speeds[0] * 1.5 && speeds[2] > speeds[1] * 1.5)
+}
+
+@Test func pressedPiecesAreDrawnFlatter() {
+    let world = MergeWorld()
+    var piece = MergePiece(id: 1, level: 5, x: 50, y: 0)
+    piece.y = world.height - piece.radius
+    #expect(MergeSquash.all([piece], in: world) == [MergeSquash()])
+    piece.y += piece.radius / 2
+    let squash = MergeSquash.all([piece], in: world)[0]
+    #expect(squash.down < 0.8 && squash.across > 1 && squash.y < 0)
+    // Its bottom edge is on the floor.
+    #expect(abs(piece.y + squash.y + piece.radius * squash.down - world.height) < 0.001)
+}
+
+@Test func helpfulPiecesMatchOnesInReach() {
+    var game = game([(4, 20, 110), (2, 20, 90), (3, 70, 110)])
+    let others = Set([2, 3]).subtracting([game.current])
+    #expect(Set(game.helpfulLevels(in: MergeWorld())) == others)
+    game.pieces = []
+    #expect(game.helpfulLevels(in: MergeWorld()) == [game.current])
+}
+
+@Test(arguments: MergeSize.allCases, VideoSpace.allCases)
+func theContainerFitsBelowTheVideo(size: MergeSize, video: VideoSpace) {
+    let world = MergeWorld(width: size.width)
+    for phone in [CGSize(width: 375, height: 647), CGSize(width: 402, height: 778), CGSize(width: 440, height: 860)] {
+        let layout = MergeLayout(size: phone, world: world, video: video)
+        let share: CGFloat = video.isTall ? 0.54 * 16 / 9 : 9.0 / 16
+        #expect(layout.videoSize.height >= phone.width * share - 0.01)
+        #expect(layout.containerSize.width + MergeLayout.border * 2 <= phone.width)
+        #expect(layout.scale > 1.4)
+    }
+}
+
+@Test func emojiAreCheckedAndSwap() {
+    for good in ["🪙", "⚾️", "☀️", "👍🏽", "👨‍👩‍👧‍👦", "🇨🇦", "1️⃣"] { #expect(good.isOneEmoji) }
+    for bad in ["", "a", "1", "🪙🪙", "©", "é"] { #expect(!bad.isOneEmoji) }
+
+    var settings = MergeSettings()
+    let (first, last) = (settings.emoji[0], settings.emoji[9])
+    settings.setEmoji(last, forLevel: 1)
+    #expect(settings.emoji[0] == last && settings.emoji[9] == first)
+    settings.setEmoji("🐙", forLevel: 1)
+    settings.setEmoji("no", forLevel: 2)
+    #expect(settings.emoji[0] == "🐙" && settings.emoji[1] == MergeSettings.defaultEmoji[1])
+    #expect(MergeSettings.defaultEmoji.allSatisfy { $0.isOneEmoji })
 }

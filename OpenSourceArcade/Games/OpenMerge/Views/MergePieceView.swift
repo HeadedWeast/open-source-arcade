@@ -1,13 +1,21 @@
 import SwiftUI
 
-/// A round piece in the current theme's block style, without its dots.
+/// A piece without its dots: round in the current theme's block style, or an emoji.
 struct MergeFace: View {
     let level: Int
     let size: CGFloat
+    var emoji: String?
     @Environment(\.theme) private var theme
 
     var body: some View {
-        BlockView(color: theme.block(level - 1), size: size, isRound: true)
+        if let emoji {
+            EmojiPicture.image(emoji)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size, height: size)
+        } else {
+            BlockView(color: theme.block(level - 1), size: size, isRound: true)
+        }
     }
 }
 
@@ -51,11 +59,12 @@ struct MergeDots: View {
 struct MergePieceView: View {
     let level: Int
     let size: CGFloat
+    var emoji: String?
 
     var body: some View {
         ZStack {
-            MergeFace(level: level, size: size)
-            MergeDots(level: level, size: size)
+            MergeFace(level: level, size: size, emoji: emoji)
+            if emoji == nil { MergeDots(level: level, size: size) }
         }
     }
 }

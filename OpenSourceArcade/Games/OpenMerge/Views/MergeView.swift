@@ -6,34 +6,42 @@ struct MergeView: View {
     let goHome: () -> Void
     @Environment(\.theme) private var theme
     @Environment(\.scenePhase) private var scenePhase
-    /// Where the next piece will drop, in the container's units.
-    @State private var aim = MergeGame.width / 2
+    @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
+    /// Where the next piece will drop, as a share of the container's width.
+    @State private var aim = 0.5
+    @State private var showingSettings = false
     @State private var confirmingRestart = false
-
-    private static let controlsHeight: CGFloat = 64
-    private static let border: CGFloat = 7
 
     var body: some View {
         GeometryReader { proxy in
-            // The top has room for a widescreen video, with only the score behind it.
-            let videoHeight = proxy.size.width * 9 / 16
-            let room = proxy.size.height - videoHeight - Self.controlsHeight - Self.border * 2
-            let scale = max(1, min(
-                (proxy.size.width - 28) / MergeGame.width, room / MergeGame.height
-            ))
+            // Only the score goes in the video area. See `MergeLayout`.
+            let layout = MergeLayout(size: proxy.size, world: world, video: video)
             VStack(spacing: 0) {
-                ScoreView(score: store.game.score, best: store.best)
-                    .frame(maxWidth: .infinity, minHeight: videoHeight, maxHeight: .infinity)
-                container(scale)
+                if video.isTall {
+                    HStack(spacing: 0) {
+                        if video == .tallRight { sideColumn }
+                        scores
+                            .padding(.horizontal, 8)
+                            .frame(width: layout.videoSize.width)
+                            .padding(video == .tallLeft ? .leading : .trailing, ScreenLayout.tallVideoMargin)
+                        if video == .tallLeft { sideColumn }
+                    }
+                    .frame(height: layout.videoSize.height)
+                } else {
+                    scores
+                        .frame(maxWidth: .infinity)
+                        .frame(height: layout.videoSize.height)
+                }
+                container(layout)
                     .frame(maxWidth: .infinity)
                     .contentShape(.rect)
-                    .gesture(dropGesture(width: proxy.size.width, scale: scale))
-                    .padding(.bottom, Self.border * 2)
-                controls
+                    .gesture(dropGesture(width: proxy.size.width, layout))
+                    .padding(.bottom, MergeLayout.border * 2)
+                if !video.isTall { controls }
             }
             .overlay {
                 if store.game.isOver {
-                    GameOverView(score: store.game.score, topSpace: videoHeight, playAgain: restart)
+                    GameOverView(score: store.game.score, topSpace: layout.videoSize.height, playAgain: restart)
                 }
             }
         }
@@ -44,36 +52,90 @@ struct MergeView: View {
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }
+        .sheet(isPresented: $showingSettings) {
+            MergeSettingsView(store: store)
+                // Opens below a video at the top of the screen.
+                .presentationDetents([.fraction(video.isTall ? 0.45 : 0.65), .large])
+                .presentationContentInteraction(.scrolls)
+        }
         .onChange(of: scenePhase) { if scenePhase != .active { store.save() } }
         .onDisappear { store.save() }
     }
 
     // MARK: Sections
 
-    private var controls: some View {
-        HStack(spacing: 0) {
-            IconButton(icon: "house.fill", label: "All games", action: goHome)
-            Spacer(minLength: 0)
-            HStack(spacing: 10) {
-                Text("Next").font(.headline)
-                MergePieceView(level: store.game.next, size: 14 + CGFloat(store.game.next) * 4)
-                    .frame(width: 30, height: 30)
-            }
-            .padding(.horizontal, 18)
-            .frame(height: 44)
-            .background(theme.board, in: .capsule)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Next piece, size \(store.game.next)")
-            Spacer(minLength: 0)
-            IconButton(icon: "arrow.counterclockwise", label: "New game") { confirmingRestart = true }
-        }
-        .padding(.horizontal, 18)
-        .frame(height: Self.controlsHeight)
+    private var world: MergeWorld { store.settings.world }
+
+    /// `nil` when the pieces are circles.
+    private func emoji(_ level: Int) -> String? {
+        store.settings.look == .emoji ? store.settings.emoji[level - 1] : nil
     }
 
-    private func container(_ scale: CGFloat) -> some View {
+    private var scores: some View {
+        ScoreView(score: store.game.score, best: store.best)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 0) {
+            homeButton
+            Spacer(minLength: 0)
+            nextPiece
+            Spacer(minLength: 0)
+            settingsButton
+            Spacer(minLength: 0)
+            restartButton
+        }
+        .padding(.horizontal, 18)
+        .frame(height: MergeLayout.controlsHeight)
+    }
+
+    /// The controls when they're beside a vertical video.
+    private var sideColumn: some View {
+        VStack(spacing: 0) {
+            nextPiece
+                .frame(maxHeight: .infinity)
+            HStack(spacing: 0) {
+                homeButton
+                Spacer(minLength: 0)
+                settingsButton
+                Spacer(minLength: 0)
+                restartButton
+            }
+            .padding(.horizontal, 8)
+            .frame(height: MergeLayout.controlsHeight)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var homeButton: some View {
+        IconButton(icon: "house.fill", label: "All games", action: goHome)
+    }
+
+    private var settingsButton: some View {
+        IconButton(icon: "gearshape.fill", label: "Settings") { showingSettings = true }
+    }
+
+    private var restartButton: some View {
+        IconButton(icon: "arrow.counterclockwise", label: "New game") { confirmingRestart = true }
+    }
+
+    private var nextPiece: some View {
+        let level = store.game.next
+        return HStack(spacing: 10) {
+            Text("Next").font(.headline)
+            MergePieceView(level: level, size: 14 + CGFloat(level) * 4, emoji: emoji(level))
+                .frame(width: 30, height: 30)
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 44)
+        .background(theme.board, in: .capsule)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Next piece, size \(level)")
+    }
+
+    private func container(_ layout: MergeLayout) -> some View {
         let game = store.game
-        let size = CGSize(width: MergeGame.width * scale, height: MergeGame.height * scale)
+        let scale = layout.scale
         let isTooFull = game.pieces.contains { $0.timeOver > 0.3 }
         // Stops when nothing's moving, to save the battery.
         return TimelineView(.animation(paused: game.isStill || scenePhase != .active)) { timeline in
@@ -82,13 +144,13 @@ struct MergeView: View {
             } symbols: {
                 ForEach(MergePiece.levels, id: \.self) { level in
                     let size = MergePiece.radius(ofLevel: level) * 2 * scale
-                    MergeFace(level: level, size: size).tag(level)
-                    MergeDots(level: level, size: size).tag(-level)
+                    MergeFace(level: level, size: size, emoji: emoji(level)).tag(level)
+                    if emoji(level) == nil { MergeDots(level: level, size: size).tag(-level) }
                 }
             }
             .onChange(of: timeline.date) { store.advance(to: timeline.date) }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: layout.containerSize.width, height: layout.containerSize.height)
         .background(alignment: .bottom) {
             // Open at the top, like a box.
             UnevenRoundedRectangle(bottomLeadingRadius: 6, bottomTrailingRadius: 6)
@@ -99,48 +161,55 @@ struct MergeView: View {
                         topLeadingRadius: 4, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: 4
                     )
                     .fill(theme.board)
-                    .padding([.horizontal, .bottom], -Self.border)
+                    .padding([.horizontal, .bottom], -MergeLayout.border)
                 }
                 .overlay(alignment: .top) {
                     Rectangle()
                         .fill(isTooFull ? Color.red : theme.text.opacity(0.15))
                         .frame(height: isTooFull ? 3 : 2)
                 }
-                .frame(height: (MergeGame.height - MergeGame.line) * scale)
+                .frame(height: (world.height - MergeGame.line) * scale)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Container with \(game.pieces.count) pieces. Dropping size \(game.current).")
     }
 
     private func draw(_ game: MergeGame, in context: inout GraphicsContext, _ scale: CGFloat) {
-        func drawPiece(level: Int, x: Double, y: Double, angle: Double = 0, size: Double = 1) {
-            guard let face = context.resolveSymbol(id: level),
-                  let dots = context.resolveSymbol(id: -level) else { return }
+        func drawPiece(level: Int, x: Double, y: Double, angle: Double = 0, size: Double = 1, squash: MergeSquash = .init()) {
+            guard let face = context.resolveSymbol(id: level) else { return }
             var piece = context
-            piece.translateBy(x: x * scale, y: y * scale)
+            piece.translateBy(x: (x + squash.x) * scale, y: (y + squash.y) * scale)
+            piece.concatenate(CGAffineTransform(
+                a: squash.across, b: squash.slant, c: squash.slant, d: squash.down, tx: 0, ty: 0
+            ))
             piece.scaleBy(x: size, y: size)
-            piece.draw(face, at: .zero)
-            // Only the dots turn, so the light always comes from above.
-            piece.rotate(by: .radians(angle))
-            piece.draw(dots, at: .zero)
+            if let dots = context.resolveSymbol(id: -level) {
+                // Only the dots turn, so the light always comes from above.
+                piece.draw(face, at: .zero)
+                piece.rotate(by: .radians(angle))
+                piece.draw(dots, at: .zero)
+            } else {
+                piece.rotate(by: .radians(angle))
+                piece.draw(face, at: .zero)
+            }
         }
 
         if game.canDrop {
-            let x = game.dropPosition(near: aim)
+            let x = game.dropPosition(near: aim * world.width, in: world)
             let y = MergeGame.dropHeight(ofLevel: game.current)
             var guide = Path()
             guide.move(to: CGPoint(x: x * scale, y: y * scale))
-            guide.addLine(to: CGPoint(x: x * scale, y: MergeGame.height * scale))
+            guide.addLine(to: CGPoint(x: x * scale, y: world.height * scale))
             context.stroke(
                 guide, with: .color(theme.text.opacity(0.2)),
                 style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 8])
             )
             drawPiece(level: game.current, x: x, y: y)
         }
-        for piece in game.pieces {
+        for (piece, squash) in zip(game.pieces, MergeSquash.all(game.pieces, in: world)) {
             drawPiece(
                 level: piece.level, x: piece.x, y: piece.y, angle: piece.angle,
-                size: piece.radius / MergePiece.radius(ofLevel: piece.level)
+                size: piece.radius / MergePiece.radius(ofLevel: piece.level), squash: squash
             )
         }
     }
@@ -148,15 +217,15 @@ struct MergeView: View {
     // MARK: Actions
 
     /// Slide anywhere on or around the container to aim, and let go to drop.
-    private func dropGesture(width: CGFloat, scale: CGFloat) -> some Gesture {
+    private func dropGesture(width: CGFloat, _ layout: MergeLayout) -> some Gesture {
         func position(_ value: DragGesture.Value) -> Double {
-            MergeGame.width / 2 + (value.location.x - width / 2) / scale
+            0.5 + (value.location.x - width / 2) / layout.containerSize.width
         }
         return DragGesture(minimumDistance: 0)
             .onChanged { aim = position($0) }
             .onEnded {
                 aim = position($0)
-                store.drop(at: aim)
+                store.drop(at: aim * world.width)
             }
     }
 
