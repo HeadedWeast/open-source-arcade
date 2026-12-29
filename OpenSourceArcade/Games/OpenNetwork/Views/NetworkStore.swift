@@ -11,7 +11,7 @@ final class NetworkStore: ObservableObject {
 
     /// The puzzle from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: NetworkGame?
+    @Published private var before: NetworkGame?
 
     private let defaults: UserDefaults
     private static let gridSizeKey = "network-gridSize"
@@ -58,6 +58,14 @@ final class NetworkStore: ObservableObject {
         defaults.set(size, forKey: Self.gridSizeKey)
         defaults.set(wraps, forKey: Self.wrapsKey)
         save()
+    }
+
+    /// Whether closing the settings leaves the player with a new puzzle.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the puzzle from before.
+    func undoChanges() {
+        if let before { change(size: before.size, wraps: before.wraps) }
     }
 
     /// Settles on the new puzzle, if the settings were changed.

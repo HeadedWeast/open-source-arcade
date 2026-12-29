@@ -107,5 +107,6 @@ struct BlocksSettingsView: View {
                 }
             }
         }
+        .restartWarning(isShown: store.isRestarting, undo: store.undoChanges)
     }
 }

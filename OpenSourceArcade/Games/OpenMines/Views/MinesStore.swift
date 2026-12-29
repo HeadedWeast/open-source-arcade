@@ -12,7 +12,7 @@ final class MinesStore: ObservableObject {
 
     /// The board from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: MinesGame?
+    @Published private var before: MinesGame?
 
     private let defaults: UserDefaults
     private static let gridSizeKey = "mines-gridSize"
@@ -68,6 +68,14 @@ final class MinesStore: ObservableObject {
         defaults.set(game.amount.rawValue, forKey: Self.amountKey)
         defaults.set(!game.noGuessing, forKey: Self.guessingKey)
         save()
+    }
+
+    /// Whether closing the settings leaves the player with a new board.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the board from before.
+    func undoChanges() {
+        if let before { change(to: before) }
     }
 
     /// Settles on the new board, if the settings were changed.

@@ -28,7 +28,7 @@ final class SolitaireStore: ObservableObject {
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: SolitaireGame?
+    @Published private var before: SolitaireGame?
 
     private let defaults: UserDefaults
     private static let drawCountKey = "solitaire-drawCount"
@@ -76,6 +76,14 @@ final class SolitaireStore: ObservableObject {
         defaults.set(drawCount, forKey: Self.drawCountKey)
         defaults.set(!isWinnable, forKey: Self.anyDealKey)
         save()
+    }
+
+    /// Whether closing the settings leaves the player with a new game.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the game from before.
+    func undoChanges() {
+        if let before { change(drawCount: before.drawCount, isWinnable: before.isWinnable) }
     }
 
     /// Settles on the new game, if the settings were changed.

@@ -11,7 +11,7 @@ final class MergeStore: ObservableObject {
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: (settings: MergeSettings, game: MergeGame)?
+    @Published private var before: (settings: MergeSettings, game: MergeGame)?
 
     private let defaults: UserDefaults
     private static let settingsKey = "merge-settings"
@@ -76,6 +76,19 @@ final class MergeStore: ObservableObject {
             defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.settingsKey)
             save()
         }
+    }
+
+    /// Whether closing the settings leaves the player with a new game.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the game from before.
+    func undoChanges() {
+        guard let old = before?.settings else { return }
+        // Keeps changes to how it looks.
+        var new = current
+        (new.size, new.style) = (old.size, old.style)
+        (new.rigidity, new.bounce, new.gravity) = (old.rigidity, old.bounce, old.gravity)
+        settings = new
     }
 
     /// Settles on the new game, if the settings were changed.

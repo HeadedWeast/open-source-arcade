@@ -59,6 +59,7 @@ struct MinesSettingsView: View {
                 }
             }
         }
+        .restartWarning(isShown: store.isRestarting, undo: store.undoChanges)
     }
 }
 

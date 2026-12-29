@@ -147,9 +147,10 @@ Blocks. Each combination has its own best time.
 
 ## Changing settings
 
-Changing how a game plays starts a new one, in every game. If you change the settings back
-before closing them, your game comes back. Settings that only change how a game looks or
-feels to control, such as themes, room for a video, animations, drag speed and emoji, don't affect it.
+Changing how a game plays starts a new one, in every game. A warning tells you before you
+close the settings, and its **Undo** button changes them back and keeps your game. Settings
+that only change how a game looks or feels to control, such as themes, room for a video,
+animations, drag speed and emoji, don't affect it.
 
 ## Configs
 

@@ -17,6 +17,37 @@ struct NewGameNote: View {
     }
 }
 
+extension View {
+    /// Warns that a game will restart because its settings were changed, with a button to change
+    /// them back. It stays at the bottom of the settings, on every page of them.
+    func restartWarning(isShown: Bool, undo: @escaping () -> Void) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isShown {
+                HStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    Text("Closing settings will start a new game.")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button("Undo", action: undo)
+                        .font(.subheadline.bold())
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
+                        .accessibilityLabel("Undo changes")
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(.regularMaterial)
+                .transition(Motion.isMinimal ? .identity : .move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(Motion.isMinimal ? nil : .easeOut(duration: 0.2), value: isShown)
+        .sensoryFeedback(trigger: isShown) { _, isShown in isShown ? .warning : nil }
+    }
+}
+
 /// Settings that more than one game has.
 struct VideoSection: View {
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide

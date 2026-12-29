@@ -6,6 +6,10 @@ To report a problem, ask a question or suggest an idea, [open an issue on GitHub
 
 ## Every game
 
+### Changing a setting restarted my game
+
+Changes to how a game plays start a new one when you close the settings. A warning appears at the bottom of the settings first. Tap **Undo** there to change them back and keep your game.
+
 ### My game started over
 
 Changing how a game plays starts a new one, so scores stay fair. Themes, room for a video, animations, drag speed and emoji don't. If it was an accident, change the setting back before you close the settings, and your game comes back.

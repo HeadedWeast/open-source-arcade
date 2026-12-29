@@ -19,7 +19,7 @@ final class TilesStore: ObservableObject {
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: TilesGame?
+    @Published private var before: TilesGame?
 
     /// How things were before the last swipe. There's only ever one step to go back.
     private struct Undo: Codable {
@@ -88,6 +88,14 @@ final class TilesStore: ObservableObject {
         defaults.set(size, forKey: Self.gridSizeKey)
         defaults.set(newTiles, forKey: Self.newTilesKey)
         save()
+    }
+
+    /// Whether closing the settings leaves the player with a new game.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the game from before.
+    func undoChanges() {
+        if let before { change(size: before.size, newTiles: before.newTiles) }
     }
 
     /// Settles on the new game, if the settings were changed.

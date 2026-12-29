@@ -91,6 +91,7 @@ struct MergeSettingsView: View {
                 }
             }
         }
+        .restartWarning(isShown: store.isRestarting, undo: store.undoChanges)
     }
 
     private var emojiGrid: some View {

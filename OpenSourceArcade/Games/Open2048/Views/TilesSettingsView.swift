@@ -55,5 +55,6 @@ struct TilesSettingsView: View {
                 }
             }
         }
+        .restartWarning(isShown: store.isRestarting, undo: store.undoChanges)
     }
 }

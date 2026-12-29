@@ -17,7 +17,7 @@ final class BlocksStore: ObservableObject {
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
-    private var before: (size: Int, options: DealOptions, game: GameState)?
+    @Published private var before: (size: Int, options: DealOptions, game: GameState)?
 
     private let defaults: UserDefaults
     // Every game's saved data starts with its own name, so games can't mix theirs up.
@@ -92,6 +92,14 @@ final class BlocksStore: ObservableObject {
         defaults.set(newOptions.style.rawValue, forKey: Self.dealStyleKey)
         defaults.set(try? JSONEncoder().encode(newOptions.custom), forKey: Self.customPiecesKey)
         save()
+    }
+
+    /// Whether closing the settings leaves the player with a new game.
+    var isRestarting: Bool { before != nil }
+
+    /// Changes the settings back, which brings back the game from before.
+    func undoChanges() {
+        if let before { change(size: before.size, before.options) }
     }
 
     /// Settles on the new game, if the settings were changed.
