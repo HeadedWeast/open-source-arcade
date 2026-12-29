@@ -21,6 +21,13 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     let two = GameConfig(name: "Octopus", settings: merge)
     let twoBack = try GameConfig<MergeSettings>(file: two.file)
     #expect(twoBack.settings == merge)
+
+    var tiles = TilesSettings()
+    tiles.gridSize = 10
+    tiles.newTiles = 6
+    tiles.video = .tallRight
+    let three = GameConfig(name: "Big", settings: tiles)
+    #expect(try GameConfig<TilesSettings>(file: three.file).settings == tiles)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -28,6 +35,8 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     #expect(blocks.settings == BlocksSettings.weast)
     let merge = try GameConfig<MergeSettings>(file: GameConfig<MergeSettings>.weast.file)
     #expect(merge.settings == MergeSettings.weast)
+    let tiles = try GameConfig<TilesSettings>(file: GameConfig<TilesSettings>.weast.file)
+    #expect(tiles.settings == TilesSettings.weast)
     #expect(BlocksSettings.weast.customPieces.first?.shape.cells.count == 9)
 }
 
@@ -64,6 +73,9 @@ func otherFilesAreRefused(text: String) {
     #expect(merge.settings.look == .emoji)
     #expect(merge.settings.world == MergeWorld())
     #expect(merge.settings.emoji == MergeSettings.defaultEmoji)
+
+    let tiles = try GameConfig<TilesSettings>(file: file(#"{"game":"open-2048","name":"x","settings":{"gridSize":900,"newTiles":0}}"#))
+    #expect(tiles.settings == TilesSettings())
 }
 
 @Test func longNamesAreCut() {

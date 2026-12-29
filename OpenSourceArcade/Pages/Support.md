@@ -42,6 +42,20 @@ The game ends when a piece stays above the top of the container for more than a 
 
 Each container size, and each choice under **Which pieces you get**, has its own best score. Switch back to see the other one.
 
+## Open 2048
+
+### A swipe did nothing
+
+A swipe only counts if at least one tile can move that way.
+
+### My tiles only merged once
+
+Each tile can merge once per swipe, so 2, 2 and 4 become 4 and 4. Swipe again to make 8.
+
+### My best score changed
+
+Each grid size, and each choice under **New tiles per swipe**, has its own best score. Switch back to see the other one.
+
 ## Configs
 
 ### I can't import a config

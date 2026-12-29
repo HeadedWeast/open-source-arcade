@@ -5,6 +5,7 @@ SwiftUI with no dependencies.
 
 - **Open Blocks**: place shapes on a grid, and fill rows and columns to clear them.
 - **Open Merge**: drop round pieces into a container, and match them to make bigger ones.
+- **Open 2048**: slide numbered tiles, and match them to double them.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -83,6 +84,19 @@ Making a piece scores 2 points for size 2, and twice as much for each size after
   scores.
 - **Room for a video**, as in Open Blocks.
 
+## Open 2048
+
+- Swipe anywhere to slide every tile as far as it can go that way.
+- Two tiles with the same number that meet become one with double the number. Each tile
+  can only merge once per swipe.
+- After each swipe a new tile appears: usually a 2, and a 4 one time in ten. In Settings,
+  choose from 1 to 10 **New tiles per swipe**.
+- You can keep going after 2048. The game ends when the grid is full and nothing matches.
+
+Each merge scores the number it makes. In Settings, choose a grid from 4×4 to 10×10, and
+**Room for a video**, as in Open Blocks. Each grid size and number of new tiles has its own
+best score.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. If you change the settings back
@@ -127,6 +141,7 @@ swift test
 - `OpenSourceArcade/Games/OpenBlocks`: the rules and the interface. Shapes and the grids they suit are in `ShapeFamily.swift`, and scoring is in `GameState.swift`.
 - `OpenSourceArcade/Pages`: the [support](OpenSourceArcade/Pages/Support.md) and [privacy](OpenSourceArcade/Pages/Privacy.md) pages, shown in Settings and linked from the App Store.
 - `OpenSourceArcade/Games/OpenMerge`: the same for Open Merge. The physics is in `MergePhysics.swift` for firm pieces, and `MergeLiquid.swift` for soft ones.
+- `OpenSourceArcade/Games/Open2048`: the same for Open 2048. The rules are in `TilesGame.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 
@@ -139,6 +154,9 @@ ID in `TipJar.swift` and `OpenSourceArcade.storekit`, which stands in for the Ap
 when you press Run in Xcode.
 
 ## Credits
+
+Open 2048 is based on [2048](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli, with
+code and artwork of its own.
 
 Some themes are based on these color schemes:
 [Nord](https://www.nordtheme.com), [Dracula](https://draculatheme.com),

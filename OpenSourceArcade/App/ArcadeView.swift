@@ -4,11 +4,13 @@ import SwiftUI
 enum Game: CaseIterable {
     case blocks
     case merge
+    case tiles
 
     var name: String {
         switch self {
         case .blocks: "Open Blocks"
         case .merge: "Open Merge"
+        case .tiles: "Open 2048"
         }
     }
 
@@ -16,6 +18,7 @@ enum Game: CaseIterable {
         switch self {
         case .blocks: "Fill rows and columns to clear them."
         case .merge: "Drop pieces, and match them to make bigger ones."
+        case .tiles: "Slide the tiles, and match numbers to double them."
         }
     }
 }
@@ -28,6 +31,7 @@ struct ArcadeView: View {
     @ObservedObject var blocks: BlocksStore
     /// Not observed here, because it changes with every frame.
     let merge: MergeStore
+    @ObservedObject var tiles: TilesStore
     @State private var playing: Game?
 
     var body: some View {
@@ -41,6 +45,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .merge:
                 MergeView(store: merge) { show(nil) }
+                    .transition(.opacity)
+            case .tiles:
+                TilesView(store: tiles) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -58,6 +65,9 @@ struct ArcadeView: View {
             return "Best \(blocks.best.formatted()) on \(blocks.gridSize)×\(blocks.gridSize)"
         case .merge:
             return merge.best > 0 ? "Best \(merge.best.formatted())" : nil
+        case .tiles:
+            guard tiles.best > 0 else { return nil }
+            return "Best \(tiles.best.formatted()) on \(tiles.gridSize)×\(tiles.gridSize)"
         }
     }
 }

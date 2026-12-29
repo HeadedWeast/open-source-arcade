@@ -65,6 +65,7 @@ struct HomeView: View {
         switch game {
         case .blocks: BlocksPicture(cellSize: 22)
         case .merge: MergePicture()
+        case .tiles: TilesPicture()
         }
     }
 }
