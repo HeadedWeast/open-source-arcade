@@ -111,10 +111,21 @@ struct TilesView: View {
             }
             ForEach(store.tiles) { tile in
                 TileView(level: tile.level, size: cell)
-                    // Merged and new tiles pop up where they are.
-                    .transition(.asymmetric(insertion: .scale(scale: 0.5).combined(with: .opacity), removal: .identity))
+                    // A tile that has just doubled gives a little pop.
+                    .phaseAnimator([1, 1.12], trigger: tile.level) { view, scale in
+                        view.scaleEffect(scale)
+                    } animation: { _ in .easeOut(duration: 0.08) }
                     .offset(x: CGFloat(tile.col) * cell, y: CGFloat(tile.row) * cell)
+                    // New tiles grow from the middle of their own cell. An offset doesn't move
+                    // the point that a transition is centered on, so this does.
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.2, anchor: UnitPoint(x: CGFloat(tile.col) + 0.5, y: CGFloat(tile.row) + 0.5))
+                            .combined(with: .opacity),
+                        removal: .identity
+                    ))
             }
+            // A new game's tiles have nothing to do with the last one's.
+            .id(store.games)
         }
         .frame(width: layout.boardWidth, height: layout.boardWidth, alignment: .topLeading)
         .padding(TilesLayout.border)
@@ -162,7 +173,7 @@ struct TilesView: View {
             try? await Task.sleep(for: .seconds(0.1))
             // The next swipe may already be under way.
             guard store.moves == move else { return }
-            withAnimation(.spring(duration: 0.2, bounce: 0.4)) { store.settle() }
+            withAnimation(.easeOut(duration: 0.12)) { store.settle() }
         }
     }
 

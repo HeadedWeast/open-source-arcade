@@ -75,7 +75,6 @@ struct TilesGame: Codable, Equatable {
         var slid: [Tile] = []
         var after: [Tile] = []
         var points = 0
-        var nextID = nextID
 
         for line in 0..<size {
             // From the edge that they're sliding to.
@@ -87,8 +86,8 @@ struct TilesGame: Codable, Equatable {
             for tile in inLine {
                 if isOpen, let last = after.last, last.level == tile.level {
                     slid.append(moved(tile, line: line, spot: spot - 1, direction))
-                    after[after.count - 1] = Tile(id: nextID, level: tile.level + 1, row: last.row, col: last.col)
-                    nextID += 1
+                    // The one in front stays and doubles, and the other is gone.
+                    after[after.count - 1].level += 1
                     points += Tile.value(ofLevel: tile.level + 1)
                     isOpen = false
                 } else {
@@ -103,7 +102,6 @@ struct TilesGame: Codable, Equatable {
 
         let before = Dictionary(uniqueKeysWithValues: tiles.map { ($0.id, $0) })
         guard slid.contains(where: { $0 != before[$0.id] }) else { return nil }
-        self.nextID = nextID
         tiles = after
         score += points
         addTiles(newTiles, using: &random)

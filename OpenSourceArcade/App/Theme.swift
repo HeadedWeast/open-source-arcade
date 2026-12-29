@@ -11,7 +11,7 @@ struct Theme: Identifiable, Equatable {
     let emptyCell: Color
     let text: Color
     /// `Shape.color` is an index into this list.
-    let blocks: [Color]
+    private(set) var blocks: [Color]
 
     func block(_ index: Int) -> Color { blocks[index % blocks.count] }
 
@@ -31,6 +31,21 @@ struct Theme: Identifiable, Equatable {
     }
 }
 
+/// What color pieces are in the Dark theme. The rest of it stays the same.
+enum DarkColors: String, CaseIterable {
+    static let settingKey = "darkColors"
+
+    case grey, muted, full
+
+    var name: String {
+        switch self {
+        case .grey: "Grey"
+        case .muted: "Muted"
+        case .full: "Full Color"
+        }
+    }
+}
+
 extension Theme {
     /// The setting that follows the phone's light or dark appearance.
     static let automaticID = "automatic"
@@ -44,12 +59,30 @@ extension Theme {
     /// The theme with this ID, or `nil` for automatic.
     static func fixed(id: String) -> Theme? { all.first { $0.id == id } }
 
+    /// The same theme, with the player's choice of colors if it's Dark.
+    func with(_ colors: DarkColors) -> Theme {
+        guard id == Theme.dark.id else { return self }
+        var theme = self
+        switch colors {
+        case .grey: break
+        case .muted: theme.blocks = Theme.mutedBlocks
+        case .full: theme.blocks = Theme.light.blocks
+        }
+        return theme
+    }
+
+    /// Light's colors, darkened to about as dim as Dark's greys.
+    private static let mutedBlocks: [Color] = [
+        0x7D5E1C, 0x24627F, 0x83353F, 0x266247, 0x8A4B22, 0x3B4F91, 0x654285,
+    ].map(Color.init(hex:))
+
     static let light = Theme(
         id: "light", name: "Light", isDark: false, blockStyle: .keycap,
         background: 0xF4F5FA, board: 0xD9DDEA, emptyCell: 0xEEF0F7, text: 0x1B1F33,
         blocks: [0xD99000, 0x1E9BD7, 0xE0475B, 0x22A06B, 0xEB7424, 0x4C6FE7, 0x9A5BE0]
     )
-    /// Only greys, kept dim so the screen gives off as little light as possible.
+    /// Only greys, kept dim so the screen gives off as little light as possible, unless the
+    /// player chooses other `DarkColors`.
     static let dark = Theme(
         id: "dark", name: "Dark", isDark: true, blockStyle: .soft,
         background: 0x000000, board: 0x0C0C0C, emptyCell: 0x181818, text: 0xB0B0B0,

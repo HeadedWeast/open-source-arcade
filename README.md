@@ -115,7 +115,8 @@ By default the app follows your iPhone's light or dark setting. In Settings you
 can also choose Light, Dark, Black, Nord, Dracula, Catppuccin, Gruvbox, Solarized
 Light or Solarized Dark. Each theme has its own colors and block style, such as
 glowing outlines in Black, bubbles in Catppuccin and arcade pixels in Gruvbox.
-Dark uses only dim greys, to give off as little light as possible.
+Dark uses only dim greys, to give off as little light as possible. Under **Piece colors in
+Dark**, you can switch its pieces to muted colors or full color.
 
 ## Run it
 

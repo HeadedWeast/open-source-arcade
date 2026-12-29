@@ -56,6 +56,8 @@ private func slideLeft(_ row: [Int]) -> (row: [Int], score: Int) {
     #expect(Set(slid.map(\.id)) == ids)
     #expect(slid.allSatisfy { $0.row == 0 && $0.col == 0 && $0.level == 1 })
     #expect(game.tiles.count == 2)
+    // One of the pair is what doubles, so it's never replaced on screen.
+    #expect(game.tiles.contains { $0.level == 2 && $0.col == 0 && ids.contains($0.id) })
 }
 
 @Test func fullBoardsEndOnlyWithoutMatches() {

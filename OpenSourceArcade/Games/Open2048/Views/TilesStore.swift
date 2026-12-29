@@ -14,6 +14,8 @@ final class TilesStore: ObservableObject {
     /// Counts of turns, and of new biggest tiles of 2048 or more.
     @Published private(set) var moves = 0
     @Published private(set) var goals = 0
+    /// Goes up whenever a different game is shown.
+    @Published private(set) var games = 0
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
@@ -65,6 +67,7 @@ final class TilesStore: ObservableObject {
             game = TilesGame(size: size, newTiles: newTiles)
             before = old
         }
+        games += 1
         best = max(game.score, defaults.integer(forKey: Self.bestKey(size, newTiles)))
         defaults.set(size, forKey: Self.gridSizeKey)
         defaults.set(newTiles, forKey: Self.newTilesKey)
@@ -112,6 +115,7 @@ final class TilesStore: ObservableObject {
 
     func restart() {
         game = TilesGame(size: gridSize, newTiles: newTiles)
+        games += 1
         save()
     }
 

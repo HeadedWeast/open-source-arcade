@@ -2,19 +2,39 @@ import SwiftUI
 
 struct ThemePicker: View {
     @AppStorage(Theme.settingKey) private var themeID = Theme.automaticID
+    @AppStorage(DarkColors.settingKey) private var darkColors = DarkColors.grey
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            themes
+            // Automatic uses Dark at night.
+            if themeID == Theme.dark.id || themeID == Theme.automaticID {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Piece colors in Dark").font(.subheadline)
+                    Picker("Piece colors in Dark", selection: $darkColors) {
+                        ForEach(DarkColors.allCases, id: \.self) { Text($0.name).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 14)
+            }
+        }
+    }
+
+    private var themes: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 12) {
                     option(id: Theme.automaticID, name: "Automatic") {
                         HStack(spacing: 0) {
                             ThemeSwatch(theme: .light)
-                            ThemeSwatch(theme: .dark)
+                            ThemeSwatch(theme: .dark.with(darkColors))
                         }
                     }
                     ForEach(Theme.all) { theme in
-                        option(id: theme.id, name: theme.name) { ThemeSwatch(theme: theme) }
+                        option(id: theme.id, name: theme.name) { ThemeSwatch(theme: theme.with(darkColors)) }
                     }
                 }
                 .padding(.horizontal, 16)
