@@ -9,6 +9,7 @@ struct BlocksSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                NewGameNote(exceptions: "Room for a video, drag speed and the theme")
                 ConfigsSection(settings: $store.config)
 
                 Section {
@@ -22,7 +23,7 @@ struct BlocksSettingsView: View {
                 } header: {
                     Text("Grid size")
                 } footer: {
-                    Text("Each size keeps its own game and best score.")
+                    Text("Each size has its own best score.")
                 }
 
                 Section {
@@ -35,8 +36,6 @@ struct BlocksSettingsView: View {
                     .labelsHidden()
                 } header: {
                     Text("Pieces at a time")
-                } footer: {
-                    Text("In a game you've started, this changes once you've placed the pieces you have.")
                 }
 
                 DealStyleSection(style: $store.dealStyle) { style in
@@ -78,7 +77,7 @@ struct BlocksSettingsView: View {
                 } header: {
                     Text("Your pieces")
                 } footer: {
-                    Text("These are dealt as often as any other piece, on every grid size. Changes start with your next set of pieces.")
+                    Text("These are dealt as often as any other piece, on every grid size.")
                 }
 
                 Section {

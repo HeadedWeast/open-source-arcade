@@ -1,7 +1,7 @@
 /// A round piece. Distances are in hundredths of the container's width, and y points down.
 struct MergePiece: Codable, Equatable, Identifiable {
     /// From the smallest piece, 1, to the biggest.
-    static let levels = 1...10
+    static let levels = 1...24
     /// How long a merged piece takes to grow to its full size, in seconds.
     static let growingTime = 0.12
     /// The growth of a piece that has pushed its neighbors out of the way and settled in.
@@ -36,12 +36,23 @@ struct MergePiece: Codable, Equatable, Identifiable {
         return stride(from: 1, to: skin.count, by: 4).reduce(.infinity) { min($0, skin[$1]) }
     }
 
-    /// Each level is about a quarter wider than the last.
-    static func radius(ofLevel level: Int) -> Double {
-        var radius = 4.0
-        for _ in 1..<level { radius *= 1.24 }
-        return radius
-    }
+    /// Each level is about a quarter wider than the last, up to 10. After that they grow
+    /// less and less, so that even the biggest fits in the smallest container.
+    static func radius(ofLevel level: Int) -> Double { radii[level - 1] }
+
+    private static let radii: [Double] = {
+        var radii = [4.0]
+        var extra = 1.5
+        for level in levels.dropFirst() {
+            if level <= 10 {
+                radii.append(radii[level - 2] * 1.24)
+            } else {
+                radii.append(radii[level - 2] + extra)
+                extra *= 0.85
+            }
+        }
+        return radii
+    }()
 
     var radius: Double {
         let full = Self.radius(ofLevel: level)

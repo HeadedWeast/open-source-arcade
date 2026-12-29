@@ -8,7 +8,9 @@ struct MergeGame: Codable, Equatable {
     /// How long a piece can stay above the line, in seconds.
     static let timeAllowedOver = 1.5
     static let timeBetweenDrops = 0.45
-    static let longestRipple = 8.0
+    /// How long liquid flows freely after a drop or merge, and then takes to come to rest.
+    static let flowingTime = 5.0
+    static let calmingTime = 12.0
     /// The levels a new piece can be.
     static let newLevels = 1...4
 
@@ -39,11 +41,14 @@ struct MergeGame: Codable, Equatable {
 
     /// Whether everything has stopped, so there's nothing to animate.
     var isStill: Bool {
-        // Liquid can ripple for a long time, so it's stopped once nothing much is happening.
         isOver || wait <= 0 && pieces.allSatisfy {
-            $0.hasLanded && $0.timeOver == 0 && ($0.timeResting > 0.5 || $0.skin != nil && wait < -Self.longestRipple)
+            $0.hasLanded && $0.timeOver == 0 && $0.timeResting > ($0.skin == nil ? 0.5 : 1)
         }
     }
+
+    /// Liquid could ripple forever, so once nothing has been dropped or merged for a while,
+    /// it slowly comes to rest. From 0 to 1.
+    private var calm: Double { min(1, max(0, (-wait - Self.flowingTime) / Self.calmingTime)) }
 
     /// The closest place to `x` where the current piece fits between the walls.
     func dropPosition(near x: Double, in world: MergeWorld) -> Double {
@@ -107,12 +112,6 @@ struct MergeGame: Codable, Equatable {
         line - MergePiece.radius(ofLevel: level) - 1
     }
 
-    /// Lets resting pieces move again, after the container changed.
-    mutating func wake() {
-        for index in pieces.indices { pieces[index].timeResting = 0 }
-        wait = max(0, wait)
-    }
-
     /// Moves everything forward by a short time, `MergePhysics.step`.
     mutating func step(in world: MergeWorld = MergeWorld()) {
         guard !isOver else { return }
@@ -120,7 +119,7 @@ struct MergeGame: Codable, Equatable {
         // Everything takes longer when gravity is low.
         let slowness = max(1, 1 / world.pace)
         wait -= wait > 0 ? time / slowness : time
-        let touching = MergePhysics.move(&pieces, in: world)
+        let touching = MergePhysics.move(&pieces, in: world, calm: calm)
         let supported = Set(touching.flatMap { [pieces[$0.0].id, pieces[$0.1].id] })
         merge(touching)
 

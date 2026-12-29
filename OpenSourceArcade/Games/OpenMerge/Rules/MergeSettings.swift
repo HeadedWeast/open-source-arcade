@@ -3,12 +3,23 @@ enum MergeLook: String, CaseIterable, Codable {
     case circles, emoji
 }
 
+/// What circles show to tell you their size.
+enum MergeMark: String, CaseIterable, Codable {
+    case dots, numbers, nothing
+
+    /// There are too many dots to count above 10, so those are numbers too.
+    func isNumber(forLevel level: Int) -> Bool { self == .numbers || self == .dots && level > 10 }
+}
+
 /// The settings of Open Merge that a config holds.
 struct MergeSettings: GameSettings {
     static let gameID = "open-merge"
     static let gameName = "Open Merge"
-    /// From a coin to the sun.
-    static let defaultEmoji = ["🪙", "🍪", "⚾️", "🍩", "⚽️", "🏀", "🛞", "🌕", "🌎", "🌞"]
+    /// From a coin to the sun, and then anything goes.
+    static let defaultEmoji = [
+        "🪙", "🍪", "⚾️", "🍩", "⚽️", "🏀", "🛞", "🌕", "🌎", "🌞",
+        "⭐️", "🌟", "🪐", "💥", "🌀", "🔮", "👾", "👽", "🤖", "🦄", "🐲", "😎", "🤯", "👑",
+    ]
 
     var size = MergeSize.medium
     var style = DealStyle.random
@@ -17,12 +28,18 @@ struct MergeSettings: GameSettings {
     var bounce = MergeWorld.defaultBounce
     var gravity = MergeWorld.defaultGravity
     var look = MergeLook.circles
+    var mark = MergeMark.dots
     /// One for each level, all different.
     private(set) var emoji = defaultEmoji
     var video = VideoSpace.wide
 
     var world: MergeWorld {
         MergeWorld(width: size.width, rigidity: rigidity, bounce: bounce, gravity: gravity)
+    }
+
+    /// Whether a game is the same with either of these. How it looks doesn't matter.
+    func playsLike(_ other: MergeSettings) -> Bool {
+        world == other.world && style == other.style
     }
 
     static var weast: MergeSettings {
@@ -39,6 +56,17 @@ struct MergeSettings: GameSettings {
         emoji[level - 1] = new
     }
 
+    /// Settings from when there were only 10 levels get the usual emoji for the rest.
+    private static func filled(_ emoji: [String]) -> [String] {
+        var emoji = emoji
+        for level in MergePiece.levels.dropFirst(emoji.count) {
+            // One that's already used is swapped for any that isn't.
+            let usual = defaultEmoji[level - 1]
+            emoji.append(emoji.contains(usual) ? defaultEmoji.first { !emoji.contains($0) } ?? usual : usual)
+        }
+        return emoji
+    }
+
     mutating func resetEmoji() { emoji = Self.defaultEmoji }
 }
 
@@ -52,10 +80,12 @@ extension MergeSettings {
         bounce = values.choice(.bounce, default: normal.bounce) { (0...1).contains($0) }
         gravity = values.choice(.gravity, default: normal.gravity) { (0...1).contains($0) }
         look = values.choice(.look, default: normal.look)
-        emoji = values.choice(.emoji, default: normal.emoji) { (emoji: [String]) in
-            emoji.count == MergePiece.levels.count && Set(emoji).count == emoji.count
+        mark = values.choice(.mark, default: normal.mark)
+        let chosen = values.choice(.emoji, default: normal.emoji) { (emoji: [String]) in
+            (10...MergePiece.levels.count).contains(emoji.count) && Set(emoji).count == emoji.count
                 && emoji.allSatisfy(\.isOneEmoji)
         }
+        emoji = Self.filled(chosen)
         video = values.choice(.video, default: normal.video)
     }
 }

@@ -52,7 +52,7 @@ struct MergeView: View {
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }
-        .sheet(isPresented: $showingSettings) {
+        .sheet(isPresented: $showingSettings, onDismiss: store.settingsClosed) {
             MergeSettingsView(store: store)
                 // Opens below a video at the top of the screen.
                 .presentationDetents([.fraction(video.isTall ? 0.45 : 0.65), .large])
@@ -70,6 +70,8 @@ struct MergeView: View {
     private func emoji(_ level: Int) -> String? {
         store.settings.look == .emoji ? store.settings.emoji[level - 1] : nil
     }
+
+    private var mark: MergeMark { store.settings.mark }
 
     private var scores: some View {
         ScoreView(score: store.game.score, best: store.best)
@@ -123,7 +125,7 @@ struct MergeView: View {
         let level = store.game.next
         return HStack(spacing: 10) {
             Text("Next").font(.headline)
-            MergePieceView(level: level, size: 14 + CGFloat(level) * 4, emoji: emoji(level))
+            MergePieceView(level: level, size: 14 + CGFloat(level) * 4, emoji: emoji(level), mark: store.settings.mark)
                 .frame(width: 30, height: 30)
         }
         .padding(.horizontal, 18)
@@ -136,16 +138,18 @@ struct MergeView: View {
     private func container(_ layout: MergeLayout) -> some View {
         let game = store.game
         let scale = layout.scale
+        // Only the levels that are needed, as the biggest are slow to prepare.
+        let highest = max(10, game.pieces.map(\.level).max() ?? 0)
         let isTooFull = game.pieces.contains { $0.timeOver > 0.3 }
         // Stops when nothing's moving, to save the battery.
         return TimelineView(.animation(paused: game.isStill || scenePhase != .active)) { timeline in
             Canvas { context, _ in
                 draw(game, in: &context, scale)
             } symbols: {
-                ForEach(MergePiece.levels, id: \.self) { level in
+                ForEach(1...highest, id: \.self) { level in
                     let size = MergePiece.radius(ofLevel: level) * 2 * scale
                     MergeFace(level: level, size: size, emoji: emoji(level)).tag(level)
-                    if emoji(level) == nil { MergeDots(level: level, size: size).tag(-level) }
+                    if emoji(level) == nil { MergeMarkView(mark: mark, level: level, size: size).tag(-level) }
                 }
             }
             .onChange(of: timeline.date) { store.advance(to: timeline.date) }
@@ -183,11 +187,11 @@ struct MergeView: View {
                 a: squash.across, b: squash.slant, c: squash.slant, d: squash.down, tx: 0, ty: 0
             ))
             piece.scaleBy(x: size, y: size)
-            if let dots = context.resolveSymbol(id: -level) {
-                // Only the dots turn, so the light always comes from above.
+            if let marking = context.resolveSymbol(id: -level) {
+                // Only dots turn, so the light always comes from above and 6 never looks like 9.
                 piece.draw(face, at: .zero)
-                piece.rotate(by: .radians(angle))
-                piece.draw(dots, at: .zero)
+                if !mark.isNumber(forLevel: level) { piece.rotate(by: .radians(angle)) }
+                piece.draw(marking, at: .zero)
             } else {
                 piece.rotate(by: .radians(angle))
                 piece.draw(face, at: .zero)
@@ -234,15 +238,15 @@ struct MergeView: View {
         }
     }
 
-    /// Draws a soft piece in its own shape, with its dots or emoji stretched to match.
+    /// Draws a soft piece in its own shape, with its marking or emoji stretched to match.
     private func drawBlob(
         _ piece: MergePiece, _ outline: Path, _ squash: MergeSquash, in context: GraphicsContext, _ scale: CGFloat
     ) {
         let size = piece.radius / MergePiece.radius(ofLevel: piece.level)
-        let dots = context.resolveSymbol(id: -piece.level)
+        let marking = context.resolveSymbol(id: -piece.level)
         var blob = context
         blob.clip(to: outline)
-        if dots != nil {
+        if marking != nil {
             let color = theme.block(piece.level - 1)
             let width = piece.radius * 2 * scale
             switch theme.blockStyle {
@@ -265,10 +269,10 @@ struct MergeView: View {
             a: squash.across, b: squash.slant, c: squash.slant, d: squash.down, tx: 0, ty: 0
         ))
         blob.scaleBy(x: size, y: size)
-        let isDrawn = dots != nil && (theme.blockStyle == .keycap || theme.blockStyle == .neon)
-        if dots != nil, !isDrawn, let face = context.resolveSymbol(id: piece.level) { blob.draw(face, at: .zero) }
-        blob.rotate(by: .radians(piece.angle))
-        if let turning = dots ?? context.resolveSymbol(id: piece.level) { blob.draw(turning, at: .zero) }
+        let isDrawn = marking != nil && (theme.blockStyle == .keycap || theme.blockStyle == .neon)
+        if marking != nil, !isDrawn, let face = context.resolveSymbol(id: piece.level) { blob.draw(face, at: .zero) }
+        if marking == nil || !mark.isNumber(forLevel: piece.level) { blob.rotate(by: .radians(piece.angle)) }
+        if let top = marking ?? context.resolveSymbol(id: piece.level) { blob.draw(top, at: .zero) }
     }
 
     // MARK: Actions

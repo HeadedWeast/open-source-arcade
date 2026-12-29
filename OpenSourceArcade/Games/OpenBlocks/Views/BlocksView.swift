@@ -73,7 +73,7 @@ struct BlocksView: View {
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }
-        .sheet(isPresented: $showingSettings) {
+        .sheet(isPresented: $showingSettings, onDismiss: store.settingsClosed) {
             BlocksSettingsView(store: store)
                 // Opens below a video at the top of the screen.
                 .presentationDetents([.fraction(video.isTall ? 0.45 : 0.65), .large])

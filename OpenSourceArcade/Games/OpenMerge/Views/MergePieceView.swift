@@ -19,8 +19,9 @@ struct MergeFace: View {
     }
 }
 
-/// Dots that show a piece's level, like on dice, so it doesn't depend on color.
-struct MergeDots: View {
+/// Shows a piece's level, with dots like on dice or a number, so it doesn't depend on color.
+struct MergeMarkView: View {
+    let mark: MergeMark
     let level: Int
     let size: CGFloat
     @Environment(\.theme) private var theme
@@ -28,8 +29,21 @@ struct MergeDots: View {
     var body: some View {
         // The black theme's pieces are only bright at the edge.
         let color = theme.blockStyle == .neon ? theme.block(level - 1) : theme.background.opacity(0.75)
+        if mark == .nothing {
+            Color.clear.frame(width: size, height: size)
+        } else if mark.isNumber(forLevel: level) {
+            Text("\(level)")
+                .font(.system(size: size * (level < 10 ? 0.55 : 0.42), weight: .bold, design: .rounded))
+                .foregroundStyle(color)
+                .frame(width: size, height: size)
+        } else {
+            dots(color)
+        }
+    }
+
+    private func dots(_ color: Color) -> some View {
         let dot = size * (level < 4 ? 0.17 : 0.13)
-        ZStack {
+        return ZStack {
             ForEach(Array(Self.places(level).enumerated()), id: \.offset) { _, place in
                 Circle().fill(color)
                     .frame(width: dot, height: dot)
@@ -60,11 +74,12 @@ struct MergePieceView: View {
     let level: Int
     let size: CGFloat
     var emoji: String?
+    var mark = MergeMark.dots
 
     var body: some View {
         ZStack {
             MergeFace(level: level, size: size, emoji: emoji)
-            if emoji == nil { MergeDots(level: level, size: size) }
+            if emoji == nil { MergeMarkView(mark: mark, level: level, size: size) }
         }
     }
 }

@@ -68,10 +68,33 @@ private func game(_ pieces: [(level: Int, x: Double, y: Double)]) -> MergeGame {
 }
 
 @Test func twoOfTheBiggestClear() {
-    var game = game([(10, 29, 100), (10, 71, 100)])
+    var game = game([(24, 29, 100), (24, 71, 100)])
     settle(&game)
     #expect(game.pieces.isEmpty)
+    #expect(game.score == 1 << 24)
+}
+
+@Test func tensKeepMerging() {
+    var game = game([(10, 29, 100), (10, 71, 100)])
+    settle(&game)
+    #expect(game.pieces.map(\.level) == [11])
     #expect(game.score == 1024)
+}
+
+@Test func everySizeIsBiggerAndFits() {
+    let radii = MergePiece.levels.map(MergePiece.radius(ofLevel:))
+    #expect(zip(radii, radii.dropFirst()).allSatisfy { $0 < $1 })
+    #expect(radii[23] * 2 < MergeSize.small.width - 5)
+}
+
+/// Saved settings and shared configs from when there were 10 sizes.
+@Test func tenChosenEmojiAreKept() throws {
+    let old = ["👑", "🍪", "⚾️", "🍩", "⚽️", "🏀", "🛞", "🌕", "🌎", "🐙"]
+    let data = try JSONEncoder().encode(["emoji": old])
+    let emoji = try JSONDecoder().decode(MergeSettings.self, from: data).emoji
+    #expect(emoji.count == 24)
+    #expect(Array(emoji.prefix(10)) == old)
+    #expect(Set(emoji).count == 24)
 }
 
 @Test func stayingAboveTheLineEndsTheGame() {
@@ -176,6 +199,40 @@ private func flatness(rigidity: Double) -> Double {
     #expect(game.pieces.allSatisfy { $0.skin != nil })
     for _ in 0..<480 { game.step(in: MergeWorld(rigidity: 1)) }
     #expect(game.pieces.count == 2 && game.pieces.allSatisfy { $0.skin == nil && $0.y < 130 })
+}
+
+/// Even the bounciest pieces in the lowest gravity come back down, and only merges remove them.
+@Test(arguments: [0.0, 1.0])
+func piecesNeverVanish(rigidity: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: 1, gravity: 0)
+    var game = MergeGame()
+    var highest = 0.0
+    while !game.isOver, game.drops < 30 {
+        game.drop(at: .random(in: 0...world.width), in: world)
+        for _ in 0..<240 {
+            game.step(in: world)
+            highest = min(highest, game.pieces.map(\.top).min() ?? 0)
+        }
+        #expect(game.pieces.count == game.drops - game.merges)
+    }
+    #expect(highest > -150)
+}
+
+/// Liquid slows down before it stops, however lively it is.
+@Test(arguments: [0.0, 0.5, 1.0])
+func liquidComesToRestSmoothly(gravity: Double) {
+    let world = MergeWorld(rigidity: 0, bounce: 1, gravity: gravity)
+    var game = game([(8, 20, 100), (7, 60, 100), (6, 85, 60), (5, 40, 50), (4, 15, 45), (3, 70, 40), (2, 50, 35)])
+    var before = game
+    for step in 0..<Int(40 / MergePhysics.step) where !game.isStill {
+        if step % 24 == 0 { before = game }
+        game.step(in: world)
+    }
+    #expect(game.isStill && !game.isOver)
+    for piece in game.pieces {
+        guard let old = before.pieces.first(where: { $0.id == piece.id }) else { continue }
+        #expect(abs(piece.x - old.x) < 0.2 && abs(piece.y - old.y) < 0.2)
+    }
 }
 
 @Test func gravitySetsHowFastPiecesFall() {

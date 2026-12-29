@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Holds the current game. Each grid size and deal style keeps its own saved game
-/// and best score.
+/// Holds the current game. Each grid size and deal style has its own best score.
 @MainActor
 final class BlocksStore: ObservableObject {
     @Published private(set) var game: GameState {
@@ -11,11 +10,14 @@ final class BlocksStore: ObservableObject {
     /// It's shown for a moment, so the shape is seen landing.
     @Published private(set) var fullBoard: Board?
     @Published private(set) var best: Int
-    /// Used on every grid size, from the next deal.
     @Published private(set) var options: DealOptions
     /// Counts of moves and line clears, used to trigger haptics.
     @Published private(set) var moves = 0
     @Published private(set) var clears = 0
+
+    /// The game from before its settings were changed. It comes back if they're changed back
+    /// before the settings are closed.
+    private var before: (size: Int, options: DealOptions, game: GameState)?
 
     private let defaults: UserDefaults
     // Every game's saved data starts with its own name, so games can't mix theirs up.
@@ -47,39 +49,54 @@ final class BlocksStore: ObservableObject {
         return (game, max(game.score, defaults.integer(forKey: bestKey(size, options.style))))
     }
 
-    /// Changing this saves the current game and picks up the one on the new grid.
     var gridSize: Int {
         get { game.board.size }
-        set {
-            guard newValue != gridSize, Board.sizes.contains(newValue) else { return }
-            save()
-            (game, best) = Self.load(size: newValue, options: options, from: defaults)
-            defaults.set(newValue, forKey: Self.gridSizeKey)
-        }
+        set { change(size: newValue, options) }
     }
 
-    /// Changing this deals again if the game hasn't started. Otherwise it waits
-    /// for the next deal, so it can't be used to swap pieces that don't fit.
     var pieceCount: Int {
         get { options.pieceCount }
         set {
-            guard newValue != pieceCount, DealOptions.pieceCounts.contains(newValue) else { return }
+            var options = options
             options.pieceCount = newValue
-            defaults.set(newValue, forKey: Self.pieceCountKey)
-            if game.score == 0 { restart() }
+            change(size: gridSize, options)
         }
     }
 
-    /// Like `gridSize`, changing this saves the current game and picks up the other one.
     var dealStyle: DealStyle {
         get { options.style }
         set {
-            guard newValue != dealStyle else { return }
-            save()
+            var options = options
             options.style = newValue
-            defaults.set(newValue.rawValue, forKey: Self.dealStyleKey)
-            (game, best) = Self.load(size: gridSize, options: options, from: defaults)
+            change(size: gridSize, options)
         }
+    }
+
+    /// Changing how the game plays starts a new one.
+    private func change(size: Int, _ newOptions: DealOptions) {
+        guard size != gridSize || newOptions != options,
+              Board.sizes.contains(size), DealOptions.pieceCounts.contains(newOptions.pieceCount) else { return }
+        save()
+        let old = before ?? (gridSize, options, game)
+        options = newOptions
+        if old.size == size, old.options == newOptions {
+            game = old.game
+            before = nil
+        } else {
+            game = GameState(size: size, options: newOptions)
+            before = old
+        }
+        best = max(game.score, defaults.integer(forKey: Self.bestKey(size, newOptions.style)))
+        defaults.set(size, forKey: Self.gridSizeKey)
+        defaults.set(newOptions.pieceCount, forKey: Self.pieceCountKey)
+        defaults.set(newOptions.style.rawValue, forKey: Self.dealStyleKey)
+        defaults.set(try? JSONEncoder().encode(newOptions.custom), forKey: Self.customPiecesKey)
+        save()
+    }
+
+    /// Settles on the new game, if the settings were changed.
+    func settingsClosed() {
+        before = nil
     }
 
     /// Everything that's saved in a config.
@@ -95,13 +112,11 @@ final class BlocksStore: ObservableObject {
             return config
         }
         set {
-            options.custom = newValue.customPieces
-            saveCustomPieces()
             defaults.set(newValue.dragSpeed, forKey: DragLayout.speedKey)
             defaults.set(newValue.video.rawValue, forKey: VideoSpace.settingKey)
-            dealStyle = newValue.dealStyle
-            gridSize = newValue.gridSize
-            pieceCount = newValue.pieceCount
+            change(size: newValue.gridSize, DealOptions(
+                pieceCount: newValue.pieceCount, custom: newValue.customPieces, style: newValue.dealStyle
+            ))
         }
     }
 
@@ -130,23 +145,21 @@ final class BlocksStore: ObservableObject {
         save()
     }
 
-    /// Adds a piece, or replaces the one with the same ID. It joins the next deal.
+    /// Adds a piece, or replaces the one with the same ID.
     func savePiece(_ piece: CustomPiece) {
+        var options = options
         if let index = options.custom.firstIndex(where: { $0.id == piece.id }) {
             options.custom[index] = piece
         } else {
             options.custom.append(piece)
         }
-        saveCustomPieces()
+        change(size: gridSize, options)
     }
 
     func deletePiece(id: UUID) {
+        var options = options
         options.custom.removeAll { $0.id == id }
-        saveCustomPieces()
-    }
-
-    private func saveCustomPieces() {
-        defaults.set(try? JSONEncoder().encode(options.custom), forKey: Self.customPiecesKey)
+        change(size: gridSize, options)
     }
 
     private func save() {

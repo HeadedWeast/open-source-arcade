@@ -1,13 +1,17 @@
 import SwiftUI
 
 /// Holds the current game of Open Merge, and keeps it moving. Each container size and
-/// style keeps its own saved game and best score.
+/// style has its own best score.
 @MainActor
 final class MergeStore: ObservableObject {
     @Published private(set) var game: MergeGame
     @Published private(set) var best: Int
     /// The room for a video is shared by every game, so `video` isn't used here. See `config`.
     @Published private var current: MergeSettings
+
+    /// The game from before its settings were changed. It comes back if they're changed back
+    /// before the settings are closed.
+    private var before: (settings: MergeSettings, game: MergeGame)?
 
     private let defaults: UserDefaults
     private static let settingsKey = "merge-settings"
@@ -44,24 +48,34 @@ final class MergeStore: ObservableObject {
         return (game, max(game.score, defaults.integer(forKey: bestKey(settings))))
     }
 
-    /// Changing the size or style saves the current game and picks up the other one.
-    /// Everything else applies to the game that's being played.
+    /// Changing how the game plays starts a new one. Changing how it looks doesn't.
     var settings: MergeSettings {
         get { current }
         set {
             guard newValue != current else { return }
-            let isOtherGame = Self.gameKey(newValue) != Self.gameKey(current)
-            if isOtherGame { save() }
+            if !newValue.playsLike(current) {
+                save()
+                let old = before ?? (current, game)
+                if newValue.playsLike(old.settings) {
+                    game = old.game
+                    before = nil
+                } else {
+                    game = MergeGame()
+                    before = old
+                }
+                best = max(game.score, defaults.integer(forKey: Self.bestKey(newValue)))
+                early = nil
+                lastMoved = nil
+            }
             current = newValue
             defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.settingsKey)
-            if isOtherGame {
-                (game, best) = Self.load(newValue, from: defaults)
-                early = nil
-            }
-            lastMoved = nil
-            // Pieces may squash more or less now.
-            game.wake()
+            save()
         }
+    }
+
+    /// Settles on the new game, if the settings were changed.
+    func settingsClosed() {
+        before = nil
     }
 
     /// Everything that's saved in a config.

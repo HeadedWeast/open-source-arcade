@@ -33,14 +33,14 @@ Choose in Settings:
 - **Starts Easy**: helpful at first, then more and more random until you reach your
   best score.
 
-Each one keeps its own game and best score. A set never has the same piece twice,
+Each one has its own best score. A set never has the same piece twice,
 unless nothing else fits.
 
 ### Grid sizes
 
 Choose a grid from 7×7 to 11×11 in Settings. The shapes change to suit it: small
 grids get small shapes, and bigger grids add bigger ones. Each size keeps its own
-best score and its own game in progress, so you can switch without losing anything.
+best score.
 
 ### Make your own pieces
 
@@ -65,22 +65,29 @@ speed** in Settings changes how much farther.
 ### How to play
 
 - Slide to aim, and let go to drop the piece. **Next** shows the one after it.
-- Two pieces of the same size that touch become one of the next size. The dots show
-  a piece's size, from 1 to 10.
-- Merging two of the biggest clears them both.
+- Two pieces of the same size that touch become one of the next size. Dots or
+  a number show a piece's size.
+- There are 24 sizes. Merging two of the biggest clears them both.
 - The game ends when a piece stays above the top of the container.
 
 Making a piece scores 2 points for size 2, and twice as much for each size after that.
 
 ### Settings
 
-- **Pieces**: circles in your theme's colors, or emoji. Tap an emoji to change it.
+- **Pieces**: circles in your theme's colors, marked with dots, numbers or
+  nothing, or emoji. Tap an emoji to change it. Each size has its own.
 - **Rigidity**: from liquid that flows into the gaps, through jelly, to hard.
 - **Bounciness**: how much they bounce.
 - **Gravity**: how quickly they fall.
-- **Container size** and **Which pieces you get**, which each keep their own game and
-  best score.
+- **Container size** and **Which pieces you get**, which each have their own best
+  scores.
 - **Room for a video**, as in Open Blocks.
+
+## Changing settings
+
+Changing how a game plays starts a new one, in every game. If you change the settings back
+before closing them, your game comes back. Settings that only change how a game looks or
+feels to control, such as themes, room for a video, drag speed and emoji, don't affect it.
 
 ## Configs
 

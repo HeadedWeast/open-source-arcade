@@ -21,8 +21,8 @@ enum MergePhysics {
     private static let gentlePush = (least: 10.0, more: 200.0)
 
     /// Moves the pieces one step, and returns the pairs that are touching.
-    static func move(_ pieces: inout [MergePiece], in world: MergeWorld) -> [(Int, Int)] {
-        if world.isSoft { return MergeLiquid.move(&pieces, in: world) }
+    static func move(_ pieces: inout [MergePiece], in world: MergeWorld, calm: Double = 0) -> [(Int, Int)] {
+        if world.isSoft { return MergeLiquid.move(&pieces, in: world, calm: calm) }
         let topSpeed = world.topSpeed
         for index in pieces.indices { pieces[index].skin = nil }
         let radii = pieces.map(\.radius)
@@ -66,6 +66,7 @@ enum MergePhysics {
                     pieces[i].dx /= fast
                     pieces[i].dy /= fast
                 }
+                pieces[i].dy = max(pieces[i].dy, -world.topRise)
                 pieces[i].x += pieces[i].dx * time
                 pieces[i].y += pieces[i].dy * time
                 pieces[i].spin *= 1 - 1.5 * time // Rolling slows down.

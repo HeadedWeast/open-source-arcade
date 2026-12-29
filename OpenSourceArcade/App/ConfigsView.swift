@@ -47,7 +47,7 @@ struct ConfigsView<Settings: GameSettings>: View {
                         store()
                     }
             } footer: {
-                Text("Tap a config to use it, or the share button to send it to someone. Swipe left on one of yours to delete it.")
+                Text("Tap a config to use it, which can start a new game. Tap the share button to send it to someone. Swipe left on one of yours to delete it.")
             }
             Section {
                 Button("Save Current Settings", systemImage: "plus") {
@@ -83,7 +83,7 @@ struct ConfigsView<Settings: GameSettings>: View {
             }
             Button("Not Now", role: .cancel) {}
         } message: { _ in
-            if isUnsaved { Text("Your current settings aren't saved as a config, and this replaces them.") }
+            if isUnsaved { Text("Your current settings aren't saved as a config, and this replaces them. It can also start a new game.") }
         }
         .alert(
             "Couldn't Import", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } },

@@ -1,5 +1,22 @@
 import SwiftUI
 
+/// Explains what changing a game's settings does.
+struct NewGameNote: View {
+    /// The settings that don't start a new game.
+    let exceptions: String
+
+    var body: some View {
+        Section {
+            Label {
+                Text("Changes start a new game, unless you undo them before closing. \(exceptions) don't.")
+                    .font(.footnote)
+            } icon: {
+                Image(systemName: "arrow.counterclockwise")
+            }
+        }
+    }
+}
+
 /// Settings that more than one game has.
 struct VideoSection: View {
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
@@ -38,7 +55,7 @@ struct DealStyleSection: View {
         } header: {
             Text("Which pieces you get")
         } footer: {
-            Text("\(footer(style)) Each style keeps its own game and best score.")
+            Text("\(footer(style)) Each style has its own best score.")
         }
     }
 }

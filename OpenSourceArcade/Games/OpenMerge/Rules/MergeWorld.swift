@@ -22,6 +22,8 @@ struct MergeWorld: Equatable {
     /// How much faster things happen than with the default gravity.
     var pace: Double { (pull / 320).squareRoot() }
     var topSpeed: Double { 400 * max(1, pace) }
+    /// The fastest a piece can go up: enough to bounce, but not to be shot off the screen.
+    var topRise: Double { (40 + 220 * bounce) * pace }
 
     /// Includes the space above the line, where pieces are dropped from.
     var height: Double { MergeGame.line + width * 1.1 }

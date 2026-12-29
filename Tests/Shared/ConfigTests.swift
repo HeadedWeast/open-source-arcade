@@ -15,6 +15,7 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
 
     var merge = MergeSettings.weast
     merge.look = .emoji
+    merge.mark = .numbers
     merge.bounce = 0.9
     merge.setEmoji("🐙", forLevel: 10)
     let two = GameConfig(name: "Octopus", settings: merge)

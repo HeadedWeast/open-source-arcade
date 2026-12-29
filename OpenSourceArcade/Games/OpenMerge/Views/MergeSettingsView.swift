@@ -7,6 +7,7 @@ struct MergeSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                NewGameNote(exceptions: "How pieces look, room for a video and the theme")
                 ConfigsSection(settings: $store.config)
 
                 Section {
@@ -20,12 +21,20 @@ struct MergeSettingsView: View {
                         emojiGrid
                         Button("Reset Emoji") { store.settings.resetEmoji() }
                             .disabled(store.settings.emoji == MergeSettings.defaultEmoji)
+                    } else {
+                        Picker("Size shown as", selection: $store.settings.mark) {
+                            Text("Dots").tag(MergeMark.dots)
+                            Text("Numbers").tag(MergeMark.numbers)
+                            Text("Nothing").tag(MergeMark.nothing)
+                        }
                     }
                 } header: {
                     Text("Pieces")
                 } footer: {
                     if store.settings.look == .emoji {
                         Text("From smallest to biggest. Tap one to change it. If another size already has that emoji, they swap.")
+                    } else {
+                        Text("Dots turn into numbers from size 11, as there are too many to count. Choose Emoji to pick your own emoji for each of the \(MergePiece.levels.count) sizes.")
                     }
                 }
 
@@ -54,7 +63,7 @@ struct MergeSettingsView: View {
                 } header: {
                     Text("Container size")
                 } footer: {
-                    Text("A bigger container fits more pieces. Each size keeps its own game and best score.")
+                    Text("A bigger container fits more pieces. Each size has its own best score.")
                 }
 
                 DealStyleSection(style: $store.settings.style) { style in
@@ -84,7 +93,7 @@ struct MergeSettingsView: View {
     }
 
     private var emojiGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
             ForEach(MergePiece.levels, id: \.self) { level in
                 VStack(spacing: 0) {
                     EmojiField(emoji: store.settings.emoji[level - 1], label: "Size \(level)") {

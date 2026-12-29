@@ -4,6 +4,12 @@
 
 To report a problem, ask a question or suggest an idea, [open an issue on GitHub](https://github.com/HeadedWeast/open-source-arcade/issues). You'll need a free GitHub account, and posts are public, so leave out anything private. For a problem, tell us which game you were playing, your iPhone model, your iOS version and what happened.
 
+## Every game
+
+### My game started over
+
+Changing how a game plays starts a new one, so scores stay fair. Themes, room for a video, drag speed and emoji don't. If it was an accident, change the setting back before you close the settings, and your game comes back.
+
 ## Open Blocks
 
 ### I can't reach part of the grid
@@ -16,7 +22,7 @@ In the game's settings, under **Room for a video**, choose the shape and side of
 
 ### My best score changed
 
-Each grid size, and each choice under **Which pieces you get**, keeps its own best score. Switch back to see the other one.
+Each grid size, and each choice under **Which pieces you get**, has its own best score. Switch back to see the other one.
 
 ### I can't place the last piece
 
@@ -26,15 +32,15 @@ Every set can be solved when you get it, but the order and the spots you choose 
 
 ### Two matching pieces didn't merge
 
-They need to be the same size and touch each other. Count the dots, or compare the emoji, to check they match.
+They need to be the same size and touch each other. Count the dots, or compare the numbers or emoji, to check they match.
 
 ### My game ended suddenly
 
 The game ends when a piece stays above the top of the container for more than a moment. The line at the top turns red as a warning.
 
-### My game or best score changed
+### My best score changed
 
-Each container size, and each choice under **Which pieces you get**, keeps its own game and best score. Switch back to see the other one.
+Each container size, and each choice under **Which pieces you get**, has its own best score. Switch back to see the other one.
 
 ## Configs
 
@@ -44,7 +50,7 @@ Save the file to the Files app first. Then open that game's settings, go to **Co
 
 ### Using a config changed my settings
 
-A config replaces all of the game's settings, and in Open Blocks your own pieces too. If you chose to save yours first, they're in the list as **My Settings**.
+A config replaces all of the game's settings, and in Open Blocks your own pieces too. It can also start a new game. If you chose to save yours first, they're in the list as **My Settings**.
 
 ## Everything else
 

@@ -12,6 +12,9 @@ enum MergeLiquid {
     /// The most two blobs are pushed apart at once, so squeezed ones ooze and don't pop.
     private static let mostPush = 0.3
 
+    /// How quickly liquid that's coming to rest loses its speed.
+    private static let thickest = 30.0
+
     /// The points of a round piece, as x, y and their speeds.
     static func circle(_ piece: MergePiece) -> [Double] {
         let radius = piece.radius
@@ -26,7 +29,8 @@ enum MergeLiquid {
     private static func pointCount(_ radius: Double) -> Int { min(36, max(14, Int(radius * 2.2))) }
 
     /// Moves the pieces one step, and returns the pairs that are touching.
-    static func move(_ pieces: inout [MergePiece], in world: MergeWorld) -> [(Int, Int)] {
+    /// - Parameter calm: from 0, where liquid flows freely, to 1, where it comes to rest.
+    static func move(_ pieces: inout [MergePiece], in world: MergeWorld, calm: Double = 0) -> [(Int, Int)] {
         var blobs = pieces.map { Blob($0, isSettling: $0.growth < MergePiece.settledGrowth) }
         let time = MergePhysics.step / Double(rounds)
         let firmness = world.rigidity / MergeWorld.softBelow
@@ -44,7 +48,7 @@ enum MergeLiquid {
                 }
             }
             for index in blobs.indices {
-                blobs[index].finish(in: world, firmness: firmness, time: time)
+                blobs[index].finish(in: world, firmness: firmness, calm: calm, time: time)
             }
         }
         for index in pieces.indices { blobs[index].write(to: &pieces[index]) }
@@ -208,7 +212,7 @@ enum MergeLiquid {
         }
 
         /// Stops at the walls, and works out the new speeds from how far each point moved.
-        mutating func finish(in world: MergeWorld, firmness: Double, time: Double) {
+        mutating func finish(in world: MergeWorld, firmness: Double, calm: Double, time: Double) {
             let count = Double(x.count)
             var meanX = 0.0, meanY = 0.0
             let bounce = world.bounce * 0.85
@@ -230,17 +234,17 @@ enum MergeLiquid {
                 meanX += dx[i] / count
                 meanY += dy[i] / count
             }
-            // Being squeezed can't shoot it into the air, unless it's bouncy.
-            let tooFast = max(0, -meanY - (40 + 220 * world.bounce) * world.pace)
+            let tooFast = max(0, -meanY - world.topRise)
             for i in y.indices { dy[i] += tooFast }
             meanY += tooFast
 
             // Wobbles die down, and faster when it isn't bouncy.
-            let calm = exp(-(isSettling ? 30 : 9 - 8 * world.bounce) * time)
-            let slow = exp(-(isSettling ? 6 : 0.3) * time)
+            let thick = hasLanded ? calm * calm * MergeLiquid.thickest : 0
+            let steady = exp(-thick * time) * exp(-(isSettling ? 30 : 9 - 8 * world.bounce) * time)
+            let slow = exp(-thick * time) * exp(-(isSettling ? 6 : 0.3) * time)
             for i in x.indices {
-                dx[i] = (meanX + (dx[i] - meanX) * calm) * slow
-                dy[i] = (meanY + (dy[i] - meanY) * calm) * slow
+                dx[i] = (meanX + (dx[i] - meanX) * steady) * slow
+                dy[i] = (meanY + (dy[i] - meanY) * steady) * slow
             }
         }
 
