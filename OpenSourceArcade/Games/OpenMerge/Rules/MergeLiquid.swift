@@ -323,7 +323,8 @@ enum MergeLiquid {
             // Wobbles die down, and faster when it isn't bouncy.
             let thick = hasLanded ? calm * calm * MergeLiquid.thickest : 0
             let steady = exp(-thick * time) * exp(-(isSettling ? 30 : 9 - 8 * world.bounce) * time)
-            let slow = exp(-thick * time) * exp(-(isSettling ? 6 : 0.3) * time)
+            // Growing pushes a merged piece up from whatever is under it, and that shouldn't launch it.
+            let slow = exp(-thick * time) * exp(-(isSettling && meanY < 0 ? 6 : 0.3) * time)
             for i in x.indices {
                 dx[i] = (meanX + (dx[i] - meanX) * steady) * slow
                 dy[i] = (meanY + (dy[i] - meanY) * steady) * slow

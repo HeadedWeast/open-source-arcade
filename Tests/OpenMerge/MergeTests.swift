@@ -386,3 +386,47 @@ func swallowedPiecesGetOut(rigidity: Double, offset: Double) {
     for _ in 0..<240 { game.step(in: world) }
     #expect(game.pieces.count == 2 && !isSwallowed(game.pieces[1], by: game.pieces[0]))
 }
+
+// MARK: Drops that merge
+
+/// Drops a piece on a match that rests on the floor, and returns how far it's knocked sideways in half
+/// a second.
+private func knock(from offset: Double, in world: MergeWorld) -> Double {
+    let radius = MergePiece.radius(ofLevel: 3)
+    var game = MergeGame()
+    game.pieces = [MergePiece(id: 1, level: 3, x: 50, y: world.height - radius)]
+    for _ in 0..<240 { game.step(in: world) }
+    game.pieces.append(MergePiece(id: 2, level: 3, x: 50 + offset * radius, y: 14))
+    while game.merges == 0, game.pieces[1].y < world.height - radius { game.step(in: world) }
+    #expect(game.pieces.map(\.level) == [4])
+    let start = game.pieces[0].x
+    for _ in 0..<120 { game.step(in: world) }
+    return game.pieces[0].x - start
+}
+
+@Test(arguments: [0, 0.25, 0.45, 0.8, 1])
+func mergedPiecesAreKnockedAwayFromTheHit(rigidity: Double) {
+    let world = MergeWorld(rigidity: rigidity, bounce: 0.5, gravity: 0.75)
+    for offset in [0.5, 1, 1.6] {
+        #expect(knock(from: -offset, in: world) > 3)
+        #expect(knock(from: offset, in: world) < -3)
+    }
+    #expect(abs(knock(from: 0, in: world)) < 1)
+}
+
+@Test func mergedPiecesKeepTheForceOfTheDrop() {
+    var ball = MergePiece(id: 1, level: 3, x: 50, y: 50)
+    ball.dy = 300
+    // On top of one that's resting, it carries on down as fast.
+    let below = MergePiece(id: 2, level: 3, x: 50, y: 60)
+    #expect(MergeGame.speedAfterMerging(ball, below) == (0, 300))
+    #expect(MergeGame.speedAfterMerging(below, ball) == (0, 300))
+    // Two that meet head on stop each other.
+    var up = below
+    up.dy = -300
+    #expect(MergeGame.speedAfterMerging(ball, up) == (0, 0))
+    // It never comes out faster than the hit.
+    let beside = MergePiece(id: 3, level: 3, x: 57, y: 57)
+    let (dx, dy) = MergeGame.speedAfterMerging(ball, beside)
+    #expect(dx > 100 && dy > 100 && dx * dx + dy * dy < 300 * 300)
+}

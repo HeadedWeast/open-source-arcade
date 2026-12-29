@@ -133,9 +133,11 @@ struct MergeGame: Codable, Equatable {
         // Everything takes longer when gravity is low.
         let slowness = max(1, 1 / world.pace)
         wait -= wait > 0 ? time / slowness : time
+        // Pieces that merge don't bounce off each other, so what counts is how fast they were before.
+        let speeds = pieces.map { (dx: $0.dx, dy: $0.dy) }
         let touching = MergePhysics.move(&pieces, in: world, calm: calm)
         let supported = Set(touching.flatMap { [pieces[$0.0].id, pieces[$0.1].id] })
-        merge(touching)
+        merge(touching, speeds: speeds)
 
         for index in pieces.indices {
             pieces[index].growth = min(
@@ -162,8 +164,27 @@ struct MergeGame: Codable, Equatable {
         }
     }
 
+    /// A merged piece carries on like the one that was hit would have: away from the side it was hit
+    /// on, and as fast as the hit was hard.
+    static func speedAfterMerging(_ one: MergePiece, _ two: MergePiece) -> (dx: Double, dy: Double) {
+        let (speedOne, speedTwo) = (one.dx * one.dx + one.dy * one.dy, two.dx * two.dx + two.dy * two.dy)
+        let (hitter, other) = speedOne > speedTwo ? (one, two) : (two, one)
+        let (x, y) = (other.x - hitter.x, other.y - hitter.y)
+        let distance = max(0.001, (x * x + y * y).squareRoot())
+        let (nx, ny) = (x / distance, y / distance)
+        let closing = max(0, (hitter.dx - other.dx) * nx + (hitter.dy - other.dy) * ny)
+        // When both move as fast, neither is the one that's hit, and they meet in the middle.
+        let (fast, slow) = (max(speedOne, speedTwo).squareRoot(), min(speedOne, speedTwo).squareRoot())
+        let share = (fast - slow) / max(0.001, fast)
+        return (
+            (one.dx + two.dx) / 2 * (1 - share) + (other.dx + nx * closing) * share,
+            (one.dy + two.dy) / 2 * (1 - share) + (other.dy + ny * closing) * share
+        )
+    }
+
     /// Merges pieces of the same level that touch. A piece can only merge once per step.
-    private mutating func merge(_ touching: [(Int, Int)]) {
+    /// - Parameter speeds: how fast each piece was before they touched.
+    private mutating func merge(_ touching: [(Int, Int)], speeds: [(dx: Double, dy: Double)]) {
         var gone = Set<Int>()
         for (a, b) in touching where pieces[a].level == pieces[b].level {
             guard !gone.contains(a), !gone.contains(b) else { continue }
@@ -176,12 +197,13 @@ struct MergeGame: Codable, Equatable {
                 gone.insert(a)
                 continue
             }
-            let (one, two) = (pieces[a], pieces[b])
+            var (one, two) = (pieces[a], pieces[b])
+            (one.dx, one.dy) = speeds[a]
+            (two.dx, two.dy) = speeds[b]
             pieces[a].level = level
             pieces[a].x = (one.x + two.x) / 2
             pieces[a].y = (one.y + two.y) / 2
-            pieces[a].dx = (one.dx + two.dx) / 2
-            pieces[a].dy = (one.dy + two.dy) / 2
+            (pieces[a].dx, pieces[a].dy) = Self.speedAfterMerging(one, two)
             pieces[a].spin = (one.spin + two.spin) / 2
             pieces[a].growth = 0
             if one.skin != nil {
