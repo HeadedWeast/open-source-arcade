@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct GameView: View {
+struct BlocksView: View {
     private struct Drag: Equatable {
         var slot: Int
         var finger: DragLayout.Finger
@@ -8,7 +8,9 @@ struct GameView: View {
 
     private static let space = "game"
 
-    @ObservedObject var store: GameStore
+    @ObservedObject var store: BlocksStore
+    /// Goes back to the home screen.
+    let goHome: () -> Void
     @Environment(\.theme) private var theme
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
     @AppStorage(DragLayout.speedKey) private var dragSpeed = DragLayout.defaultSpeed
@@ -68,7 +70,7 @@ struct GameView: View {
             Button("New Game", role: .destructive, action: restart)
         }
         .sheet(isPresented: $showingSettings) {
-            SettingsView(store: store)
+            BlocksSettingsView(store: store)
                 // Opens below a video at the top of the screen.
                 .presentationDetents([.fraction(video.isTall ? 0.45 : 0.65), .large])
                 // Scrolls in place, so it only grows over the video if it's pulled up.
@@ -94,12 +96,14 @@ struct GameView: View {
     }
 
     private var controls: some View {
-        HStack {
+        HStack(spacing: 0) {
+            iconButton("house.fill", label: "All games", action: goHome)
+            Spacer(minLength: 0)
             iconButton("gearshape.fill", label: "Settings") { showingSettings = true }
-            Spacer()
+            Spacer(minLength: 0)
             iconButton("arrow.counterclockwise", label: "New game") { confirmingRestart = true }
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, video.isTall ? 8 : 18) // A vertical video leaves less room.
         .frame(height: ScreenLayout.controlsHeight)
     }
 

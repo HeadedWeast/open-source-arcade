@@ -18,9 +18,14 @@ struct PageView: View {
                         Text(paragraph.dropFirst(2))
                             .font(.title.bold())
                             .accessibilityAddTraits(.isHeader)
+                    } else if paragraph.hasPrefix("### ") {
+                        Text(paragraph.dropFirst(4))
+                            .font(.headline)
+                            .padding(.top, 4)
+                            .accessibilityAddTraits(.isHeader)
                     } else if paragraph.hasPrefix("## ") {
                         Text(paragraph.dropFirst(3))
-                            .font(.headline)
+                            .font(.title3.bold())
                             .padding(.top, 12)
                             .accessibilityAddTraits(.isHeader)
                     } else {

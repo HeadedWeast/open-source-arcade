@@ -11,7 +11,7 @@ struct DragLayout {
     /// How much farther than the finger the shape moves at full speed, as a share of
     /// the finger's movement. Shapes that are dragged down can go faster still.
     static let extraReach: CGFloat = 0.7
-    static let speedKey = "dragSpeed"
+    static let speedKey = "blocks-dragSpeed"
     static let defaultSpeed = 0.5
     /// The least the finger moves per cell when a shape is dragged down, so it can
     /// still be aimed.

@@ -60,24 +60,9 @@ private struct ThemeSwatch: View {
     let theme: Theme
 
     var body: some View {
-        // Block colors by position, with `nil` as an empty cell.
-        let cells: [[Int?]] = [[5, nil, 6], [5, 0, nil], [3, 2, 4]]
         ZStack {
             theme.background
-            VStack(spacing: 0) {
-                ForEach(cells.indices, id: \.self) { row in
-                    HStack(spacing: 0) {
-                        ForEach(cells[row].indices, id: \.self) { col in
-                            if let color = cells[row][col] {
-                                BlockView(color: theme.block(color), size: 19)
-                            } else {
-                                CellShape(color: theme.emptyCell, size: 19)
-                            }
-                        }
-                    }
-                }
-            }
-            .fixedSize()
+            BlocksPicture(cellSize: 19)
         }
         .frame(minWidth: 0, maxWidth: .infinity)
         .clipped()

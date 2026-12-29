@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Draws a new piece, or changes one the player made earlier.
 struct PieceBuilder: View {
-    @ObservedObject var store: GameStore
+    @ObservedObject var store: BlocksStore
     private let editing: CustomPiece?
 
     @State private var cells: Set<Cell>
@@ -13,7 +13,7 @@ struct PieceBuilder: View {
 
     private let cellSize: CGFloat = 48
 
-    init(store: GameStore, editing: CustomPiece? = nil) {
+    init(store: BlocksStore, editing: CustomPiece? = nil) {
         self.store = store
         self.editing = editing
         // Show an existing piece in the middle of the grid.

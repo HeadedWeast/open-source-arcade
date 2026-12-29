@@ -3,7 +3,7 @@ import StoreKit
 /// An optional tip, bought through the App Store. It doesn't unlock anything.
 ///
 /// The price is set in App Store Connect, so it can change without updating the app.
-/// `OpenGrid.storekit` is a stand-in for testing, and Xcode uses it when you press Run.
+/// `OpenSourceArcade.storekit` is a stand-in for testing, and Xcode uses it when you press Run.
 @MainActor
 final class TipJar: ObservableObject {
     enum Outcome: Equatable {
@@ -12,7 +12,7 @@ final class TipJar: ObservableObject {
 
     static let shared = TipJar()
     /// Must match a consumable in-app purchase in App Store Connect.
-    static let productID = "com.opengrid.blockpuzzle.tip"
+    static let productID = "com.opensourcearcade.app.tip"
 
     @Published private(set) var product: Product?
     @Published private(set) var isBusy = false

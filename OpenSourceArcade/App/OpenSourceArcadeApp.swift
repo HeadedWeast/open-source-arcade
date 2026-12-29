@@ -1,8 +1,8 @@
 import SwiftUI
 
 @main
-struct OpenGridApp: App {
-    @StateObject private var store = GameStore()
+struct OpenSourceArcadeApp: App {
+    @StateObject private var blocks = BlocksStore()
 
     init() {
         Task { await TipJar.shared.finishLateTips() }
@@ -10,7 +10,9 @@ struct OpenGridApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ThemedGameView(store: store)
+            Themed {
+                ArcadeView(blocks: blocks)
+            }
         }
     }
 }

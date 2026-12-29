@@ -3,7 +3,7 @@ import SwiftUI
 /// Holds the current game. Each grid size and deal style keeps its own saved game
 /// and best score.
 @MainActor
-final class GameStore: ObservableObject {
+final class BlocksStore: ObservableObject {
     @Published private(set) var game: GameState {
         didSet { fullBoard = nil }
     }
@@ -18,17 +18,13 @@ final class GameStore: ObservableObject {
     @Published private(set) var clears = 0
 
     private let defaults: UserDefaults
-    private static let gridSizeKey = "gridSize"
-    private static let customPiecesKey = "customPieces"
-    private static let pieceCountKey = "pieceCount"
-    private static let dealStyleKey = "dealStyle"
-    private static let separateStylesKey = "separateStyles"
-    /// Random games keep the names they had before there were other styles.
-    private static func suffix(_ size: Int, _ style: DealStyle) -> String {
-        style == .random ? "\(size)" : "\(size)-\(style.rawValue)"
-    }
-    private static func gameKey(_ size: Int, _ style: DealStyle) -> String { "game-" + suffix(size, style) }
-    private static func bestKey(_ size: Int, _ style: DealStyle) -> String { "best-" + suffix(size, style) }
+    // Every game's saved data starts with its own name, so games can't mix theirs up.
+    private static let gridSizeKey = "blocks-gridSize"
+    private static let customPiecesKey = "blocks-customPieces"
+    private static let pieceCountKey = "blocks-pieceCount"
+    private static let dealStyleKey = "blocks-dealStyle"
+    private static func gameKey(_ size: Int, _ style: DealStyle) -> String { "blocks-game-\(size)-\(style.rawValue)" }
+    private static func bestKey(_ size: Int, _ style: DealStyle) -> String { "blocks-best-\(size)-\(style.rawValue)" }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -41,19 +37,7 @@ final class GameStore: ObservableObject {
         if DealOptions.pieceCounts.contains(count) { options.pieceCount = count }
         options.style = defaults.string(forKey: Self.dealStyleKey).flatMap(DealStyle.init) ?? .random
         self.options = options
-        Self.separateStyles(size: size, style: options.style, in: defaults)
         (game, best) = Self.load(size: size, options: options, from: defaults)
-    }
-
-    /// Styles used to share their games and best scores. The game being played goes
-    /// to the chosen style, and everything else stays with random.
-    private static func separateStyles(size: Int, style: DealStyle, in defaults: UserDefaults) {
-        guard !defaults.bool(forKey: separateStylesKey) else { return }
-        defaults.set(true, forKey: separateStylesKey)
-        let old = gameKey(size, .random)
-        guard style != .random, let game = defaults.data(forKey: old) else { return }
-        defaults.set(game, forKey: gameKey(size, style))
-        defaults.removeObject(forKey: old)
     }
 
     private static func load(size: Int, options: DealOptions, from defaults: UserDefaults) -> (GameState, Int) {

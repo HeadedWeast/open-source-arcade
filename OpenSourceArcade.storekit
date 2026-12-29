@@ -10,12 +10,12 @@
       "internalID" : "4C0D3B1E",
       "localizations" : [
         {
-          "description" : "Helps keep Open Grid free, with no ads.",
+          "description" : "Helps keep Open Source Arcade free, with no ads.",
           "displayName" : "Tip",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.opengrid.blockpuzzle.tip",
+      "productID" : "com.opensourcearcade.app.tip",
       "referenceName" : "Tip",
       "type" : "Consumable"
     }

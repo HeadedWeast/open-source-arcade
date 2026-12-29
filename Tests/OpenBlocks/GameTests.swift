@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import OpenGridGame
+@testable import OpenBlocks
 
 private let single = Shape(["#"], color: 0)
 

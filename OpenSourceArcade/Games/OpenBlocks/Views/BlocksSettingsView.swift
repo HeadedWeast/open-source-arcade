@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct SettingsView: View {
-    @ObservedObject var store: GameStore
+struct BlocksSettingsView: View {
+    @ObservedObject var store: BlocksStore
     @AppStorage(VideoSpace.settingKey) private var video = VideoSpace.wide
     @AppStorage(DragLayout.speedKey) private var dragSpeed = DragLayout.defaultSpeed
     @Environment(\.dismiss) private var dismiss
@@ -132,8 +132,6 @@ struct SettingsView: View {
                 } footer: {
                     Text("These are the shapes you'll get on this grid, facing any direction.")
                 }
-
-                AboutSection()
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")
