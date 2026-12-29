@@ -44,8 +44,10 @@ struct MergeSettings: GameSettings {
 
     static var weast: MergeSettings {
         var settings = MergeSettings()
-        settings.style = .startsEasy
-        settings.video = .tallLeft
+        settings.rigidity = 0.45
+        settings.bounce = 0.5
+        settings.gravity = 0.75
+        settings.mark = .numbers
         return settings
     }
 

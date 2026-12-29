@@ -69,6 +69,7 @@ struct HomeView: View {
         case .network: NetworkPicture()
         case .mines: MinesPicture()
         case .solitaire: SolitairePicture()
+        case .connect: ConnectPicture()
         }
     }
 }

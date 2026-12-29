@@ -9,6 +9,7 @@ SwiftUI with no dependencies.
 - **Network**: turn cables to connect every computer to the server.
 - **Mines**: use the numbers to find every mine.
 - **Solitaire**: sort the cards by suit, with deals that can always be won.
+- **Connect**: join matching dots with paths that fill the whole grid.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -145,6 +146,20 @@ warning only comes when it's certain, so now and then a lost game goes unnoticed
 In Settings, choose whether to draw 1 card at a time or 3, and **Room for a video**, as in
 Blocks. Each combination has its own best time.
 
+## Connect
+
+- Drag from a dot to the other one with the same number to join them with a path.
+- Join every pair and fill the whole grid to solve the puzzle. Paths can't cross. Drawing over
+  one cuts it.
+- Drag back along a path to shorten it, or from its end to go on with it. Tap a dot to clear its
+  path.
+- Tap the light bulb for a hint, which draws one of the right paths. Undo goes back as far as
+  you want.
+
+There are no levels. The app makes each puzzle when you start it, and only uses ones with exactly
+one answer. When you finish, you see the fewest moves it could take. In Settings, choose a grid
+from 5×5 to 11×11, and **Room for a video**, as in Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -201,6 +216,7 @@ swift test
 - `OpenSourceArcade/Games/OpenNetwork`: the same for Network. Puzzles are made in `NetworkGame.swift`.
 - `OpenSourceArcade/Games/OpenMines`: the same for Mines. Boards are made and checked in `MinesMaker.swift`.
 - `OpenSourceArcade/Games/Solitaire`: the same for Solitaire. Deals are checked in `SolitaireSolver.swift`.
+- `OpenSourceArcade/Games/Connect`: the same for Connect. Puzzles are made in `ConnectMaker.swift`, and checked in `ConnectSolver.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
 - `Tests`: tests for each game's rules.
 

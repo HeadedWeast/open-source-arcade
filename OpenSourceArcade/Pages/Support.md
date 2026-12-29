@@ -102,6 +102,20 @@ Some positions have too many possibilities to check them all. There may still be
 
 Cards go on one that's one higher and the other color, and only a king can go in an empty column. When drawing 3, only the top card of the three can be played.
 
+## Connect
+
+### Every pair is joined, but it isn't solved
+
+The paths have to fill the whole grid too. The number at the top shows how much is filled. Some of the paths need to go another way.
+
+### A path disappeared
+
+Paths can't cross, so drawing over one cuts it. Tap undo to get it back.
+
+### Is there always an answer?
+
+Yes. The app checks that each puzzle has exactly one. If you're stuck, tap the light bulb to draw one of the right paths.
+
 ## Configs
 
 ### I can't import a config

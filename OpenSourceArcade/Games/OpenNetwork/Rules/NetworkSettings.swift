@@ -7,7 +7,11 @@ struct NetworkSettings: GameSettings {
     var wraps = false
     var video = VideoSpace.wide
 
-    static var weast: NetworkSettings { NetworkSettings() }
+    static var weast: NetworkSettings {
+        var settings = NetworkSettings()
+        settings.gridSize = 8
+        return settings
+    }
 }
 
 extension NetworkSettings {

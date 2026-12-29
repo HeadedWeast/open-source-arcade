@@ -8,6 +8,7 @@ enum Game: CaseIterable {
     case network
     case mines
     case solitaire
+    case connect
 
     var name: String {
         switch self {
@@ -17,6 +18,7 @@ enum Game: CaseIterable {
         case .network: "Network"
         case .mines: "Mines"
         case .solitaire: "Solitaire"
+        case .connect: "Connect"
         }
     }
 
@@ -28,6 +30,7 @@ enum Game: CaseIterable {
         case .network: "Turn the cables to connect every computer."
         case .mines: "Use the numbers to find every mine."
         case .solitaire: "Sort the cards by suit, from ace to king."
+        case .connect: "Join the dots, and fill the whole grid."
         }
     }
 }
@@ -44,6 +47,7 @@ struct ArcadeView: View {
     @ObservedObject var network: NetworkStore
     @ObservedObject var mines: MinesStore
     @ObservedObject var solitaire: SolitaireStore
+    @ObservedObject var connect: ConnectStore
     @State private var playing: Game?
 
     var body: some View {
@@ -69,6 +73,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .solitaire:
                 SolitaireView(store: solitaire) { show(nil) }
+                    .transition(.opacity)
+            case .connect:
+                ConnectView(store: connect) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -98,6 +105,9 @@ struct ArcadeView: View {
         case .solitaire:
             guard solitaire.best > 0 else { return nil }
             return "Best \(MinesView.time(solitaire.best)), drawing \(solitaire.drawCount)"
+        case .connect:
+            guard connect.solved > 0 else { return nil }
+            return "\(connect.solved.formatted()) solved on \(connect.gridSize)×\(connect.gridSize)"
         }
     }
 }

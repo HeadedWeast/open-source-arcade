@@ -47,6 +47,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     solitaire.isWinnable = false
     let six = GameConfig(name: "Vegas", settings: solitaire)
     #expect(try GameConfig<SolitaireSettings>(file: six.file).settings == solitaire)
+
+    var connect = ConnectSettings()
+    connect.gridSize = 11
+    connect.video = .tallLeft
+    let seven = GameConfig(name: "Tangle", settings: connect)
+    #expect(try GameConfig<ConnectSettings>(file: seven.file).settings == connect)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -56,6 +62,8 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     #expect(merge.settings == MergeSettings.weast)
     let tiles = try GameConfig<TilesSettings>(file: GameConfig<TilesSettings>.weast.file)
     #expect(tiles.settings == TilesSettings.weast)
+    let network = try GameConfig<NetworkSettings>(file: GameConfig<NetworkSettings>.weast.file)
+    #expect(network.settings == NetworkSettings.weast)
     #expect(BlocksSettings.weast.customPieces.first?.shape.cells.count == 9)
 }
 
@@ -104,6 +112,9 @@ func otherFilesAreRefused(text: String) {
 
     let solitaire = try GameConfig<SolitaireSettings>(file: file(#"{"game":"solitaire","name":"x","settings":{"drawCount":2,"isWinnable":5}}"#))
     #expect(solitaire.settings == SolitaireSettings())
+
+    let connect = try GameConfig<ConnectSettings>(file: file(#"{"game":"connect","name":"x","settings":{"gridSize":40,"video":"round"}}"#))
+    #expect(connect.settings == ConnectSettings())
 }
 
 @Test func longNamesAreCut() {
