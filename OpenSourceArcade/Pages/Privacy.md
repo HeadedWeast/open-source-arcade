@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated December 28, 2026
+Last updated December 29, 2026
 
 OSA (Open Source Arcade) doesn't collect any personal information. There are no accounts, ads, analytics or trackers, and we don't run a server.
 
@@ -17,6 +17,8 @@ Tips are optional and paid through the App Store. Apple handles the payment unde
 ## Links and getting in touch
 
 OSA links to GitHub. If you open a link or post there, [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies, and anything you post is public. We only use what you post to help you and improve the game.
+
+If you leave a review, it goes on the App Store, where anyone can read it along with the nickname you use there. If you share OSA, only a link to it is sent, and only where you send it.
 
 ## Deleting your data
 

@@ -2,12 +2,17 @@ import SwiftUI
 
 struct AboutSection: View {
     private static let sourceCode = URL(string: "https://github.com/HeadedWeast/open-source-arcade")!
+    private static let appStore = URL(string: "https://apps.apple.com/app/id6853874050")!
+    private static let review = URL(string: "https://apps.apple.com/app/id6853874050?action=write-review")!
 
     @ObservedObject private var tipJar = TipJar.shared
 
     var body: some View {
         Section {
             Text("OSA stands for Open Source Arcade. It's free and open source, with no ads. Anyone can read the code, suggest changes, add a game or make their own version.")
+            ShareLink(item: Self.appStore) {
+                Label("Share OSA", systemImage: "square.and.arrow.up")
+            }
             Link(destination: Self.sourceCode) {
                 Label("View on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
             }
@@ -35,6 +40,9 @@ struct AboutSection: View {
                 }
             }
             .disabled(tipJar.isBusy)
+            Link(destination: Self.review) {
+                Label("Leave a Review", systemImage: "star")
+            }
         } header: {
             Text("About")
         } footer: {
