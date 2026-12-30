@@ -79,8 +79,9 @@ The space above each game is left for a picture-in-picture video from another ap
 
 Data collection: No, we do not collect data from this app.
 
-## Still needed
+## Web addresses
 
-- Privacy policy address
-- Support address
-- Copyright line, such as "2026" and your name
+They work once the repo is public.
+
+- Privacy policy: https://github.com/HeadedWeast/open-source-arcade/blob/main/OpenSourceArcade/Pages/Privacy.md
+- Support: https://github.com/HeadedWeast/open-source-arcade/blob/main/OpenSourceArcade/Pages/Support.md
