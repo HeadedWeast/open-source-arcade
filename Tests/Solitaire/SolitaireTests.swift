@@ -197,3 +197,39 @@ func theLongestColumnFits(size: CGSize, video: VideoSpace) {
         }
     }
 }
+
+/// Whether every pile's face-up cards are stacked in order, each in front of the one before.
+private func isStacked(_ table: SolitaireTable, raised: [Card]) -> Bool {
+    let piles = [.waste] + (0..<4).map(Pile.foundation) + (0..<7).map(Pile.column)
+    return piles.allSatisfy { pile in
+        let cards = table.cards(in: pile)
+        var faceDown = 0
+        if case .column(let column) = pile { faceDown = table.hidden[column] }
+        let depths = cards.indices.dropFirst(faceDown).map {
+            SolitaireLayout.depth(of: cards[$0], index: $0, isFaceUp: true, raised: raised)
+        }
+        return zip(depths, depths.dropFirst()).allSatisfy { $0 < $1 }
+    }
+}
+
+@Test(arguments: [1, 2, 3]) func dealtCardsAreStackedInOrder(count: Int) {
+    let stock = Array(Card.all.prefix(count))
+    var table = table([], waste: [Card(rank: 6, .hearts)], stock: stock, draw: 3)
+    let raised = table.cardsMoved(by: .draw)
+    table.make(.draw)
+    #expect(table.waste.last == stock.first)
+    #expect(isStacked(table, raised: raised))
+}
+
+@Test(arguments: SolitaireGame.drawCounts) func cardsStayStackedInOrder(drawCount: Int) {
+    for _ in 0..<50 {
+        var game = SolitaireGame(drawCount: drawCount, isWinnable: false)
+        for _ in 0..<150 {
+            let moves = ([.waste] + (0..<7).map(Pile.column)).compactMap { game.table.bestMove(from: $0, count: 1) }
+            let move = Int.random(in: 0..<3) == 0 ? moves.randomElement() ?? .draw : .draw
+            let raised = game.table.cardsMoved(by: move)
+            game.make(move)
+            #expect(isStacked(game.table, raised: raised))
+        }
+    }
+}

@@ -68,8 +68,8 @@ struct BlocksView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact, trigger: store.moves)
-        .sensoryFeedback(.success, trigger: store.clears)
+        .vibration(.impact, trigger: store.moves)
+        .vibration(.success, trigger: store.clears)
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }

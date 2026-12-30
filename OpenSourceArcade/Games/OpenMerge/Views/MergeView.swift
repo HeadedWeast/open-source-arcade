@@ -48,8 +48,8 @@ struct MergeView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact(weight: .light), trigger: store.game.drops)
-        .sensoryFeedback(.impact(weight: .medium), trigger: store.game.merges)
+        .vibration(.impact(weight: .light), trigger: store.game.drops)
+        .vibration(.impact(weight: .medium), trigger: store.game.merges)
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }

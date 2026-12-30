@@ -69,8 +69,8 @@ struct SolitaireView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact(weight: .light), trigger: store.game.moves.count)
-        .sensoryFeedback(trigger: store.game.isWon) { _, isWon in isWon ? .success : nil }
+        .vibration(.impact(weight: .light), trigger: store.game.moves.count)
+        .vibration(trigger: store.game.isWon) { _, isWon in isWon ? .success : nil }
         .task(id: isTiming) {
             while isTiming, (try? await Task.sleep(for: .seconds(1))) != nil { store.tick() }
         }
@@ -91,7 +91,7 @@ struct SolitaireView: View {
                 }
             }
         }
-        .sensoryFeedback(trigger: store.advice.isLost) { _, isLost in isLost ? .warning : nil }
+        .vibration(trigger: store.advice.isLost) { _, isLost in isLost ? .warning : nil }
         .onChange(of: isTouching) {
             // Something else, such as a call, can interrupt a drag.
             if !isTouching, !dragged.isEmpty { Motion.animate(Self.move) { letGo() } }
@@ -273,6 +273,9 @@ struct SolitaireView: View {
 
     private func card(_ placed: Placed, _ layout: SolitaireLayout) -> some View {
         let isDragged = dragged.contains(placed.card)
+        let depth = isDragged ? 2000 + placed.index : SolitaireLayout.depth(
+            of: placed.card, index: placed.index, isFaceUp: placed.isFaceUp, raised: raised
+        )
         return CardView(card: placed.card, isFaceUp: placed.isFaceUp, width: layout.cardSize.width)
             .equatable()
             .contentShape(.rect)
@@ -284,7 +287,7 @@ struct SolitaireView: View {
             .accessibilityHidden(placed.count == 0)
             .offset(x: placed.corner.x, y: placed.corner.y)
             .offset(isDragged ? distance : .zero)
-            .zIndex(isDragged ? Double(2000 + placed.index) : raised.firstIndex(of: placed.card).map { Double(1000 + $0) } ?? Double(placed.index))
+            .zIndex(Double(depth))
     }
 
     /// Covers the stock, so that it can be tapped when it's empty too.
@@ -441,10 +444,7 @@ struct SolitaireView: View {
     }
 
     private func play(_ move: SolitaireMove) {
-        let table = store.game.table
-        // Turned over as one pile, the waste keeps its order until it's face down.
-        raised = move == .draw && table.stock.isEmpty ? table.waste
-            : table.cards(in: move.from).suffix(move == .draw ? table.drawCount : move.count)
+        raised = store.game.table.cardsMoved(by: move)
         Motion.animate(Self.move) { store.make(move) }
     }
 

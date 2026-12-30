@@ -7,7 +7,7 @@ struct MinesSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                NewGameNote(exceptions: "Room for a video, animations and the theme")
+                NewGameNote(exceptions: "Room for a video, animations, vibration and the theme")
                 ConfigsSection(settings: $store.config)
 
                 Section {
@@ -44,6 +44,7 @@ struct MinesSettingsView: View {
 
                 VideoSection()
                 MotionSection()
+                VibrationSection()
 
                 Section("Theme") {
                     ThemePicker()

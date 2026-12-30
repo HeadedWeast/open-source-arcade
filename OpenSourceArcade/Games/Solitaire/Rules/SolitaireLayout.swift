@@ -54,6 +54,17 @@ struct SolitaireLayout {
         return CGRect(origin: first, size: cardSize).union(CGRect(origin: last, size: cardSize))
     }
 
+    /// How far in front of the others a card is.
+    /// - Parameters:
+    ///   - index: its place in its pile.
+    ///   - raised: the cards that moved last, which pass over the others.
+    static func depth(of card: Card, index: Int, isFaceUp: Bool, raised: [Card]) -> Int {
+        guard let place = raised.firstIndex(of: card) else { return index }
+        // Dealing reverses the cards, so they're stacked as they are in the pile they went to.
+        // Going back to the stock, they keep the order they had, until they're face down.
+        return 1000 + (isFaceUp ? index : place)
+    }
+
     /// Where each card of a pile is, from the bottom one to the top one.
     func corners(of pile: Pile, in table: SolitaireTable) -> [CGPoint] {
         let slot = slot(pile)

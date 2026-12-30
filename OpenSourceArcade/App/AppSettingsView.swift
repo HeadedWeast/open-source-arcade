@@ -12,6 +12,7 @@ struct AppSettingsView: View {
                         .listRowInsets(EdgeInsets())
                 }
                 MotionSection()
+                VibrationSection()
                 AboutSection()
             }
             .formStyle(.grouped)

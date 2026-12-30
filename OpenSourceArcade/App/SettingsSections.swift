@@ -44,7 +44,7 @@ extension View {
             }
         }
         .animation(Motion.isMinimal ? nil : .easeOut(duration: 0.2), value: isShown)
-        .sensoryFeedback(trigger: isShown) { _, isShown in isShown ? .warning : nil }
+        .vibration(trigger: isShown) { _, isShown in isShown ? .warning : nil }
     }
 }
 

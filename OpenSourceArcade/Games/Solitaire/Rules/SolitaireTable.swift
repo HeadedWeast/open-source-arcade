@@ -148,6 +148,12 @@ struct SolitaireTable: Equatable {
         return true
     }
 
+    /// The cards that a move takes, from the bottom one to the top one as they are before it.
+    func cardsMoved(by move: SolitaireMove) -> [Card] {
+        guard move == .draw else { return cards(in: move.from).suffix(move.count) }
+        return stock.isEmpty ? waste : stock.suffix(drawCount)
+    }
+
     // MARK: Help for the player
 
     /// Where a tap sends these cards: up to the foundations if they can go there, or else to a

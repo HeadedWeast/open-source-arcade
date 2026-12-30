@@ -52,9 +52,9 @@ struct MinesView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact(weight: .light), trigger: store.game.opened)
-        .sensoryFeedback(.impact(weight: .medium), trigger: store.game.flags)
-        .sensoryFeedback(trigger: store.game.isOver) { _, isOver in
+        .vibration(.impact(weight: .light), trigger: store.game.opened)
+        .vibration(.impact(weight: .medium), trigger: store.game.flags)
+        .vibration(trigger: store.game.isOver) { _, isOver in
             isOver ? (store.game.isWon ? .success : .error) : nil
         }
         .task(id: isTiming) {

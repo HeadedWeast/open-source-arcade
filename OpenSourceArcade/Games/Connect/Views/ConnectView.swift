@@ -33,8 +33,8 @@ struct ConnectView: View {
         screen
             .background(theme.background.ignoresSafeArea())
             .foregroundStyle(theme.text)
-            .sensoryFeedback(.impact(weight: .light), trigger: store.game.joined) { old, new in new > old }
-            .sensoryFeedback(.success, trigger: store.solved) { old, new in new == old + 1 }
+            .vibration(.impact(weight: .light), trigger: store.game.joined) { old, new in new > old }
+            .vibration(.success, trigger: store.solved) { old, new in new == old + 1 }
             .onChange(of: isTouching) {
                 // Something else, such as a call, can interrupt a drag.
                 if !isTouching { letGo() }

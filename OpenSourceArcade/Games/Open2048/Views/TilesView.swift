@@ -52,8 +52,8 @@ struct TilesView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact(weight: .light), trigger: store.moves)
-        .sensoryFeedback(.success, trigger: store.goals)
+        .vibration(.impact(weight: .light), trigger: store.moves)
+        .vibration(.success, trigger: store.goals)
         .confirmationDialog("Start a new game?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Game", role: .destructive, action: restart)
         }

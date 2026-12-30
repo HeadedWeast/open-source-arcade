@@ -40,9 +40,9 @@ struct NetworkView: View {
         }
         .background(theme.background.ignoresSafeArea())
         .foregroundStyle(theme.text)
-        .sensoryFeedback(.impact(weight: .light), trigger: store.game.turns)
-        .sensoryFeedback(.impact(weight: .medium), trigger: store.game.locked)
-        .sensoryFeedback(.success, trigger: store.solved) { $1 == $0 + 1 }
+        .vibration(.impact(weight: .light), trigger: store.game.turns)
+        .vibration(.impact(weight: .medium), trigger: store.game.locked)
+        .vibration(.success, trigger: store.solved) { $1 == $0 + 1 }
         .confirmationDialog("Start a new puzzle?", isPresented: $confirmingRestart, titleVisibility: .visible) {
             Button("New Puzzle", role: .destructive, action: restart)
         }
