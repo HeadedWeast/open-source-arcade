@@ -4,6 +4,16 @@
 
 To report a problem, ask a question or suggest an idea, [open an issue on GitHub](https://github.com/HeadedWeast/open-source-arcade/issues). You'll need a free GitHub account, and posts are public, so leave out anything private. For a problem, tell us which game you were playing, your iPhone model, your iOS version and what happened.
 
+## Home screen
+
+### A game is missing
+
+It may be hidden. Tap the pencil at the top of the home screen, then tap the crossed-out eye beside the game. Hidden games keep their scores.
+
+### How do I make a group?
+
+Tap the pencil, then **New Group**. Drag the group above the games you want in it, or tap the folder beside a game to choose its group. Deleting a group keeps its games.
+
 ## Every game
 
 ### Changing a setting restarted my game
@@ -119,6 +129,20 @@ Paths can't cross, so drawing over one cuts it. Tap undo to get it back.
 ### Is there always an answer?
 
 Yes. The app checks that each puzzle has exactly one. If you're stuck, tap the light bulb to draw one of the right paths.
+
+## Fit
+
+### A piece disappears when I let go
+
+What you draw has to match one of the pieces that are left, facing any direction. The matching piece lights up in the list as you draw. If its count is 0, tap one you've placed to take it back.
+
+### How do I draw a T?
+
+Draw the long side, then go back over it and branch off, all without lifting your finger.
+
+### Is there always an answer?
+
+Yes. The app checks that each puzzle has exactly one. If you're stuck, tap the light bulb to place one of the right pieces.
 
 ## Configs
 

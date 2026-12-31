@@ -14,11 +14,13 @@ struct BoardLayout {
     let cellSize: CGFloat
     let boardWidth: CGFloat
 
-    /// - Parameter size: the screen inside its safe area.
-    init(size: CGSize, gridSize: Int, video: VideoSpace) {
+    /// - Parameters:
+    ///   - size: the screen inside its safe area.
+    ///   - trayHeight: space for something else above the controls, unless they're beside the video.
+    init(size: CGSize, gridSize: Int, video: VideoSpace, trayHeight: CGFloat = 0) {
         let width = video.isTall ? size.width * ScreenLayout.tallVideoShare : size.width
         let least = video.isTall ? width * 16 / 9 : width * 9 / 16
-        let controls = video.isTall ? 0 : Self.controlsHeight
+        let controls = video.isTall ? 0 : Self.controlsHeight + trayHeight
         let around = 2 * Self.gap + controls
         let room = min(size.width - 2 * ScreenLayout.sideMargin, size.height - least - around)
         // Each cell is a whole number of points, so tiles line up sharply.

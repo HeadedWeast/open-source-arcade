@@ -53,6 +53,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     connect.video = .tallLeft
     let seven = GameConfig(name: "Tangle", settings: connect)
     #expect(try GameConfig<ConnectSettings>(file: seven.file).settings == connect)
+
+    var fit = FitSettings()
+    fit.gridSize = 9
+    fit.pieces = .lines
+    let eight = GameConfig(name: "Planks", settings: fit)
+    #expect(try GameConfig<FitSettings>(file: eight.file).settings == fit)
 }
 
 @Test func weastsConfigsAreValid() throws {

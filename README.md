@@ -10,9 +10,13 @@ SwiftUI with no dependencies.
 - **Mines**: use the numbers to find every mine.
 - **Solitaire**: sort the cards by suit, with deals that can always be won.
 - **Connect**: join matching dots with paths that fill the whole grid.
+- **Fit**: work out where every piece goes to fill the shape.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
+
+Tap the pencil on the home screen to put the games in your own order, hide the ones you don't
+play, and sort them into groups. Holding a game has some of the same choices.
 
 ## Blocks
 
@@ -160,6 +164,22 @@ There are no levels. The app makes each puzzle when you start it, and only uses 
 one answer. When you finish, you see the fewest moves it could take. In Settings, choose a grid
 from 5×5 to 11×11, and **Room for a video**, as in Blocks.
 
+## Fit
+
+- The pieces to place are shown with how many are left of each. Fill every open square with
+  them to solve the puzzle.
+- Drag across the squares where a piece goes to place it, facing any direction, or flipped. To
+  make a T, go back over your own squares and branch off.
+- If what you draw isn't one of the pieces that are left, it disappears when you let go.
+- Tap a piece to take it back. Undo goes back as far as you want.
+- Tap the light bulb for a hint, which places one of the right pieces, and takes away any that
+  are in its way.
+
+Look for a square with only one way out, and work from there. There are no levels: the app makes
+each puzzle when you start it, and only uses ones with exactly one answer. In Settings, choose a
+grid from 6×6 to 10×10, which **Pieces** you get, from lines of three to shapes of five squares,
+and **Room for a video**, as in Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -223,7 +243,8 @@ swift test
 - `OpenSourceArcade/Games/OpenMines`: the same for Mines. Boards are made and checked in `MinesMaker.swift`.
 - `OpenSourceArcade/Games/Solitaire`: the same for Solitaire. Deals are checked in `SolitaireSolver.swift`.
 - `OpenSourceArcade/Games/Connect`: the same for Connect. Puzzles are made in `ConnectMaker.swift`, and checked in `ConnectSolver.swift`.
-- `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`.
+- `OpenSourceArcade/Games/Fit`: the same for Fit. The pieces are in `FitPieces.swift`. Puzzles are made in `FitMaker.swift`, and checked in `FitSolver.swift`.
+- `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`, and the order of the games in `GameList.swift`.
 - `Tests`: tests for each game's rules.
 
 To add a game, make a folder for it in `Games` and add it to `Game` in `ArcadeView.swift`.

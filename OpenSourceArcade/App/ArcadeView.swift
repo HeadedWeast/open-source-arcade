@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// The games in the app. To add one, add a case here and show it in `ArcadeView`.
-enum Game: CaseIterable {
+///
+/// The case names are saved with the order of the games, so don't change them once released.
+enum Game: String, CaseIterable {
     case blocks
     case merge
     case tiles
@@ -9,6 +11,7 @@ enum Game: CaseIterable {
     case mines
     case solitaire
     case connect
+    case fit
 
     var name: String {
         switch self {
@@ -19,6 +22,7 @@ enum Game: CaseIterable {
         case .mines: "Mines"
         case .solitaire: "Solitaire"
         case .connect: "Connect"
+        case .fit: "Fit"
         }
     }
 
@@ -31,6 +35,7 @@ enum Game: CaseIterable {
         case .mines: "Use the numbers to find every mine."
         case .solitaire: "Sort the cards by suit, from ace to king."
         case .connect: "Join the dots, and fill the whole grid."
+        case .fit: "Fill the shape with every piece."
         }
     }
 }
@@ -48,6 +53,7 @@ struct ArcadeView: View {
     @ObservedObject var mines: MinesStore
     @ObservedObject var solitaire: SolitaireStore
     @ObservedObject var connect: ConnectStore
+    @ObservedObject var fit: FitStore
     @State private var playing: Game?
 
     var body: some View {
@@ -76,6 +82,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .connect:
                 ConnectView(store: connect) { show(nil) }
+                    .transition(.opacity)
+            case .fit:
+                FitView(store: fit) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -108,6 +117,9 @@ struct ArcadeView: View {
         case .connect:
             guard connect.solved > 0 else { return nil }
             return "\(connect.solved.formatted()) solved on \(connect.gridSize)×\(connect.gridSize)"
+        case .fit:
+            guard fit.solved > 0 else { return nil }
+            return "\(fit.solved.formatted()) solved on \(fit.gridSize)×\(fit.gridSize)"
         }
     }
 }
