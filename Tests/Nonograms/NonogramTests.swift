@@ -22,6 +22,10 @@ private let snake = NonogramPicture(name: "Test", rows: ["###.", "..#.", "####",
     #expect(game.colClues == [[1, 2], [1, 1], [3], [1]])
 }
 
+@Test func sizesCoverEveryPicture() {
+    #expect(NonogramPicture.sizes == [8, 10, 12])
+}
+
 @Test func deducingMatchesTryingEverything() {
     for _ in 0..<1500 {
         let count = Int.random(in: 1...8)

@@ -8,6 +8,19 @@ struct NonogramSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    ForEach(NonogramPicture.sizes, id: \.self) { size in
+                        NavigationLink("\(size)×\(size) Puzzles") {
+                            // Closes the settings too, to show the puzzle.
+                            NonogramList(store: store, size: size) { dismiss() }
+                        }
+                    }
+                } header: {
+                    Text("Skip to a Puzzle")
+                } footer: {
+                    Text("Play them in any order. The puzzle you're on is saved.")
+                }
+
                 ConfigsSection(settings: $store.config)
 
                 Section {

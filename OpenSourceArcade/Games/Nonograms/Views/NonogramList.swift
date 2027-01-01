@@ -1,54 +1,60 @@
 import SwiftUI
 
-/// Every puzzle. Pictures only show once they're solved.
+/// Every puzzle, one size at a time. Pictures only show once they're solved.
 struct NonogramList: View {
     @ObservedObject var store: NonogramStore
+    @State private var size: Int
+    /// Runs once a puzzle is chosen.
+    private let close: () -> Void
     @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
 
-    private var sizes: [(size: Int, puzzles: [(number: Int, picture: NonogramPicture)])] {
-        let all = NonogramPicture.all.enumerated().map { (number: $0 + 1, picture: $1) }
-        return Dictionary(grouping: all, by: \.picture.size).sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+    init(store: NonogramStore, size: Int, close: @escaping () -> Void) {
+        self.store = store
+        _size = State(initialValue: size)
+        self.close = close
+    }
+
+    private var puzzles: [(number: Int, picture: NonogramPicture)] {
+        NonogramPicture.all.enumerated().map { (number: $0 + 1, picture: $1) }.filter { $0.picture.size == size }
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 12) {
+            Picker("Size", selection: $size) {
+                ForEach(NonogramPicture.sizes, id: \.self) { Text("\($0)×\($0)").tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
             ScrollViewReader { scroll in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        ForEach(sizes, id: \.size) { size, puzzles in
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack {
-                                    Text("\(size)×\(size)")
-                                        .font(.system(.title3, design: .rounded).bold())
-                                        .accessibilityAddTraits(.isHeader)
-                                    Spacer()
-                                    Text("\(puzzles.filter { store.isSolved($0.picture) }.count) of \(puzzles.count) solved")
-                                        .font(.subheadline)
-                                        .foregroundStyle(theme.text.opacity(0.7))
-                                }
-                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 60), spacing: 10)], spacing: 10) {
-                                    ForEach(puzzles, id: \.number) { puzzle in
-                                        tile(puzzle.number, puzzle.picture).id(puzzle.number)
-                                    }
-                                }
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("\(puzzles.filter { store.isSolved($0.picture) }.count) of \(puzzles.count) solved")
+                            .font(.subheadline)
+                            .foregroundStyle(theme.text.opacity(0.7))
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 60), spacing: 10)], spacing: 10) {
+                            ForEach(puzzles, id: \.number) { puzzle in
+                                tile(puzzle.number, puzzle.picture).id(puzzle.number)
                             }
                         }
                     }
-                    .padding(18)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 18)
                 }
-                .onAppear { scroll.scrollTo(store.number, anchor: .center) }
-            }
-            .background(theme.background)
-            .foregroundStyle(theme.text)
-            .navigationTitle("Puzzles")
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                // Each size starts at the top, or at the puzzle that's open.
+                .id(size)
+                .task(id: size) {
+                    guard size == store.game.size else { return }
+                    // Scrolling does nothing until the list is laid out.
+                    try? await Task.sleep(for: .milliseconds(50))
+                    scroll.scrollTo(store.number, anchor: .center)
                 }
             }
         }
+        .background(theme.background)
+        .foregroundStyle(theme.text)
+        .navigationTitle("Puzzles")
+        .toolbarTitleDisplayMode(.inline)
     }
 
     private func tile(_ number: Int, _ picture: NonogramPicture) -> some View {
@@ -56,7 +62,7 @@ struct NonogramList: View {
         let isStarted = !isSolved && store.isStarted(picture)
         return Button {
             store.open(picture)
-            dismiss()
+            close()
         } label: {
             // Square, whatever is on it.
             Color.clear.aspectRatio(1, contentMode: .fit).overlay {

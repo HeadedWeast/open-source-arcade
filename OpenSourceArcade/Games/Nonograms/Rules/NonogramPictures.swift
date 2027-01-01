@@ -20,6 +20,9 @@ extension NonogramPicture {
     /// check that each one can be solved without guessing.
     static let all = small + medium + large
 
+    /// Every size there are puzzles in, smallest first.
+    static let sizes = Set(all.map(\.size)).sorted()
+
     private static func read(_ text: String) -> [NonogramPicture] {
         text.split(separator: "\n\n").map { picture in
             let lines = picture.split(separator: "\n").map(String.init)

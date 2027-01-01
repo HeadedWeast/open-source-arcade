@@ -33,7 +33,14 @@ struct NonogramView: View {
                 Button("Clear Puzzle", role: .destructive) { change { store.clear() } }
             }
             .sheet(isPresented: $showingList) {
-                NonogramList(store: store)
+                NavigationStack {
+                    NonogramList(store: store, size: store.game.size) { showingList = false }
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { showingList = false }
+                            }
+                        }
+                }
                     .presentationDetents(detents)
             }
             .sheet(isPresented: $showingSettings) {

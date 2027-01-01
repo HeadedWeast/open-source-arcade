@@ -146,6 +146,10 @@ There's always a square that can only be filled one way, so you never have to gu
 
 ## Nonograms
 
+### Can I skip ahead?
+
+Yes, every puzzle is open from the start. Tap the gear and pick a size under **Skip to a Puzzle**, or tap the button with four squares.
+
 ### Every number is dimmed in a row, but it's wrong
 
 A number dims when the filled squares match it, even if they're in the wrong place. Check the columns that cross it.
