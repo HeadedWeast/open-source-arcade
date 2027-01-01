@@ -11,6 +11,7 @@ SwiftUI with no dependencies.
 - **Solitaire**: sort the cards by suit, with deals that can always be won.
 - **Connect**: join matching dots with paths that fill the whole grid.
 - **Fit**: fill the shape with copies of a single piece.
+- **Nonograms**: use the numbers to uncover a hidden picture.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -38,7 +39,8 @@ two at once (40) beats clearing them one at a time (20).
 Choose in Settings:
 
 - **Random**: any piece can come up.
-- **Helpful**: mostly pieces that clear the most lines, or help fill them.
+- **Helpful**: mostly pieces that work together to fill your gaps, clear several lines or empty
+  the grid. Look for the spots they were chosen for.
 - **Starts Easy**: helpful at first, then more and more random until you reach your
   best score.
 
@@ -179,6 +181,22 @@ There's always a square that can only be filled one way, so you never have to gu
 levels: the app makes each puzzle when you start it. In Settings, choose a grid from 6×6 to 10×10,
 the **Biggest piece** you get, from 3 to 5 squares, and **Room for a video**, as in Blocks.
 
+## Nonograms
+
+- The numbers beside each row and above each column are the lengths of its groups of filled
+  squares, in order. Groups have at least one empty square between them.
+- Tap a square to fill it, or drag to fill several. A drag stays in its row or column. Start on a
+  filled square to clear instead.
+- Switch to the cross to mark squares you know are empty.
+- Tap the light bulb for a hint. It takes away any wrong marks, or else shows what you could work
+  out next in one row or column. Undo goes back as far as you want.
+- Tap the four squares to choose any puzzle. Each one keeps its progress, and shows its picture
+  once it's solved.
+
+There are 100 puzzles: 30 on 8×8, 40 on 10×10 and 30 on 12×12. The pictures were all drawn for
+this app, and each can be solved without guessing. In Settings, choose whether to **Cross Off
+Finished Lines**, and **Room for a video**, as in Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -243,6 +261,7 @@ swift test
 - `OpenSourceArcade/Games/Solitaire`: the same for Solitaire. Deals are checked in `SolitaireSolver.swift`.
 - `OpenSourceArcade/Games/Connect`: the same for Connect. Puzzles are made in `ConnectMaker.swift`, and checked in `ConnectSolver.swift`.
 - `OpenSourceArcade/Games/Fit`: the same for Fit. The pieces are in `FitPieces.swift`. Puzzles are made in `FitMaker.swift`, and checked in `FitSolver.swift`.
+- `OpenSourceArcade/Games/Nonograms`: the same for Nonograms. Draw more pictures in `NonogramPictures.swift`. The tests check that each can be solved, with `NonogramSolver.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`, and the order of the games in `GameList.swift`.
 - `Tests`: tests for each game's rules.
 

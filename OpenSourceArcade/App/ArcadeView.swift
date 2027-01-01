@@ -12,6 +12,7 @@ enum Game: String, CaseIterable {
     case solitaire
     case connect
     case fit
+    case nonograms
 
     var name: String {
         switch self {
@@ -23,6 +24,7 @@ enum Game: String, CaseIterable {
         case .solitaire: "Solitaire"
         case .connect: "Connect"
         case .fit: "Fit"
+        case .nonograms: "Nonograms"
         }
     }
 
@@ -36,6 +38,7 @@ enum Game: String, CaseIterable {
         case .solitaire: "Sort the cards by suit, from ace to king."
         case .connect: "Join the dots, and fill the whole grid."
         case .fit: "Fill the shape with a single kind of piece."
+        case .nonograms: "Use the numbers to uncover a hidden picture."
         }
     }
 }
@@ -54,6 +57,7 @@ struct ArcadeView: View {
     @ObservedObject var solitaire: SolitaireStore
     @ObservedObject var connect: ConnectStore
     @ObservedObject var fit: FitStore
+    @ObservedObject var nonograms: NonogramStore
     @State private var playing: Game?
 
     var body: some View {
@@ -85,6 +89,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .fit:
                 FitView(store: fit) { show(nil) }
+                    .transition(.opacity)
+            case .nonograms:
+                NonogramView(store: nonograms) { show(nil) }
                     .transition(.opacity)
             }
         }
@@ -120,6 +127,9 @@ struct ArcadeView: View {
         case .fit:
             guard fit.solved > 0 else { return nil }
             return "\(fit.solved.formatted()) solved on \(fit.gridSize)×\(fit.gridSize)"
+        case .nonograms:
+            guard !nonograms.solved.isEmpty else { return nil }
+            return "\(nonograms.solved.count) of \(NonogramPicture.all.count) solved"
         }
     }
 }

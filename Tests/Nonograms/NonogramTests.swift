@@ -1,0 +1,163 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import GameRules
+
+/// Every way to place the groups, to check the quick way against.
+private func slowDeduce(_ line: [Bool?], clues: [Int]) -> [Bool?]? {
+    let fits = (0..<1 << line.count).map { bits in line.indices.map { bits >> $0 & 1 == 1 } }.filter { filled in
+        NonogramSolver.clues(of: filled) == clues && zip(line, filled).allSatisfy { $0 == nil || $0 == $1 }
+    }
+    guard let first = fits.first else { return nil }
+    return line.indices.map { index in fits.allSatisfy { $0[index] == first[index] } ? first[index] : nil }
+}
+
+private let snake = NonogramPicture(name: "Test", rows: ["###.", "..#.", "####", "#..."])
+
+@Test func cluesCountGroups() {
+    #expect(NonogramSolver.clues(of: [true, true, false, true]) == [2, 1])
+    #expect(NonogramSolver.clues(of: [false, false]) == [])
+    let game = NonogramGame(snake)
+    #expect(game.rowClues == [[3], [1], [4], [1]])
+    #expect(game.colClues == [[1, 2], [1, 1], [3], [1]])
+}
+
+@Test func deducingMatchesTryingEverything() {
+    for _ in 0..<1500 {
+        let count = Int.random(in: 1...8)
+        let answer = (0..<count).map { _ in Int.random(in: 0..<5) < 3 }
+        // Sometimes wrong, so that there's no way to fit the numbers.
+        let line = answer.map { Int.random(in: 0..<3) > 0 ? nil : Int.random(in: 0..<20) == 0 ? !$0 : $0 }
+        let clues = NonogramSolver.clues(of: answer)
+        #expect(NonogramSolver.deduce(line, clues: clues) == slowDeduce(line, clues: clues))
+    }
+}
+
+@Test func thereAreAHundredDifferentPuzzles() {
+    let all = NonogramPicture.all
+    #expect(all.count == 100)
+    #expect(Set(all.map(\.name)).count == all.count)
+    #expect([8, 10, 12].map { size in all.filter { $0.size == size }.count } == [30, 40, 30])
+    var seen: [[Bool]: String] = [:]
+    for picture in all {
+        #expect(picture.cells.count == picture.size * picture.size)
+        let rows = (0..<picture.size).map { Array(picture.cells[$0 * picture.size..<($0 + 1) * picture.size]) }
+        // The same picture, flipped or turned.
+        let turned = rows.indices.map { col in rows.map { $0[col] } }
+        for version in [rows, turned] {
+            for cells in [version, version.map { $0.reversed() }, version.reversed(), version.reversed().map { $0.reversed() }] {
+                let other = seen.updateValue(picture.name, forKey: Array(cells.joined()))
+                #expect(other == nil || other == picture.name)
+            }
+        }
+    }
+}
+
+/// This also proves that there's only one answer.
+@Test(arguments: NonogramPicture.all.map(\.name))
+func everyPuzzleCanBeSolvedWithoutGuessing(name: String) throws {
+    let picture = try #require(NonogramPicture.all.first { $0.name == name })
+    let game = NonogramGame(picture)
+    #expect(NonogramSolver.solve(rows: game.rowClues, cols: game.colClues) == picture.cells)
+}
+
+@Test func strokesStayInOneLine() {
+    var game = NonogramGame(snake)
+    game.startStroke(at: 0, with: .filled)
+    game.moveStroke(to: 2)
+    game.moveStroke(to: 15) // Slips down, but stays in the row.
+    game.endStroke()
+    #expect(game.marks.indices.filter { game.marks[$0] == .filled } == [0, 1, 2, 3])
+    game.undo()
+    #expect(!game.isStarted)
+    #expect(!game.canUndo)
+    game.startStroke(at: 1, with: .crossed)
+    game.moveStroke(to: 13)
+    game.endStroke()
+    #expect(game.marks.indices.filter { game.marks[$0] == .crossed } == [1, 5, 9, 13])
+}
+
+@Test func strokesLeaveOtherMarksAlone() {
+    var game = NonogramGame(snake)
+    game.startStroke(at: 1, with: .crossed)
+    game.endStroke()
+    game.startStroke(at: 0, with: .filled)
+    game.moveStroke(to: 3)
+    game.endStroke()
+    #expect(game.marks.prefix(4) == [.filled, .crossed, .filled, .filled])
+    // Starting on a filled square clears, and only filled ones.
+    game.startStroke(at: 0, with: .filled)
+    game.moveStroke(to: 3)
+    game.endStroke()
+    #expect(game.marks.prefix(4) == [nil, .crossed, nil, nil])
+    // Starting on a cross replaces it.
+    game.startStroke(at: 1, with: .filled)
+    game.endStroke()
+    #expect(game.marks[1] == .filled)
+}
+
+@Test func solvingNeedsExactlyThePicture() {
+    var game = NonogramGame(snake)
+    for cell in snake.cells.indices where snake.cells[cell] {
+        #expect(!game.isSolved)
+        game.startStroke(at: cell, with: .filled)
+        game.endStroke()
+    }
+    #expect(game.isSolved)
+    #expect(game.finishedLines.allSatisfy { $0 })
+    #expect(!game.canUndo)
+    let before = game
+    game.startStroke(at: 3, with: .filled)
+    game.endStroke()
+    game.hint()
+    #expect(game == before)
+}
+
+@Test func hintsFixMistakesAndThenSolveEveryPuzzle() {
+    for picture in NonogramPicture.all {
+        var game = NonogramGame(picture)
+        let wrong = picture.cells.firstIndex(of: false)!
+        game.startStroke(at: wrong, with: .filled)
+        game.endStroke()
+        game.hint()
+        #expect(!game.isStarted)
+        var count = 0
+        while !game.isSolved, count < 200 {
+            let before = game.marks
+            game.hint()
+            #expect(game.marks != before)
+            #expect(zip(game.marks, picture.cells).allSatisfy { $0 == nil || ($0 == .filled) == $1 })
+            count += 1
+        }
+        #expect(game.isSolved)
+        #expect(game.hints == count + 1)
+    }
+}
+
+@Test func progressIsSaved() throws {
+    var game = NonogramGame(NonogramPicture.all[5])
+    game.hint()
+    game.startStroke(at: 3, with: .crossed)
+    game.endStroke()
+    let saved = try JSONEncoder().encode(game)
+    #expect(try JSONDecoder().decode(NonogramGame.self, from: saved) == game)
+    let unknown = String(decoding: saved, as: UTF8.self).replacingOccurrences(of: game.picture.name, with: "Nothing")
+    #expect(throws: DecodingError.self) { try JSONDecoder().decode(NonogramGame.self, from: Data(unknown.utf8)) }
+}
+
+/// Usable screen sizes, inside the safe area, from iPhone SE to Pro Max.
+@Test(arguments: [(375, 647), (375, 728), (393, 759), (402, 778), (440, 860)])
+func puzzlesFitAroundVideo(width: Int, height: Int) {
+    let screen = CGSize(width: width, height: height)
+    for picture in NonogramPicture.all {
+        let game = NonogramGame(picture)
+        for video in VideoSpace.allCases {
+            let layout = NonogramLayout(size: screen, rowClues: game.rowClues, colClues: game.colClues, video: video)
+            #expect(layout.cellSize >= 16)
+            #expect(layout.boardWidth + layout.clueWidth <= screen.width - 20 + 0.01)
+            let tray = video.isTall ? 0 : NonogramLayout.trayHeight + BoardLayout.controlsHeight
+            #expect(layout.videoSize.height + layout.boardWidth + layout.clueHeight + 2 * BoardLayout.gap + tray <= screen.height + 0.01)
+            #expect(layout.videoSize.height >= layout.videoSize.width * (video.isTall ? 16 / 9 : 9 / 16) - 0.01)
+        }
+    }
+}

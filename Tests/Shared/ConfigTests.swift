@@ -59,6 +59,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     fit.pieces = .five
     let eight = GameConfig(name: "Planks", settings: fit)
     #expect(try GameConfig<FitSettings>(file: eight.file).settings == fit)
+
+    var nonograms = NonogramSettings()
+    nonograms.crossesOff = false
+    nonograms.video = .tallRight
+    let nine = GameConfig(name: "Sharp", settings: nonograms)
+    #expect(try GameConfig<NonogramSettings>(file: nine.file).settings == nonograms)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -121,6 +127,9 @@ func otherFilesAreRefused(text: String) {
 
     let connect = try GameConfig<ConnectSettings>(file: file(#"{"game":"connect","name":"x","settings":{"gridSize":40,"video":"round"}}"#))
     #expect(connect.settings == ConnectSettings())
+
+    let nonograms = try GameConfig<NonogramSettings>(file: file(#"{"game":"nonograms","name":"x","settings":{"crossesOff":3}}"#))
+    #expect(nonograms.settings == NonogramSettings())
 }
 
 @Test func longNamesAreCut() {

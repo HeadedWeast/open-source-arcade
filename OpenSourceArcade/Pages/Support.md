@@ -144,6 +144,24 @@ Draw the long side, then go back over it and branch off, all without lifting you
 
 There's always a square that can only be filled one way, so you never have to guess. Look at corners and dead ends first. If you can't find one, a piece you placed may be wrong. Tap the light bulb to place the next right piece.
 
+## Nonograms
+
+### Every number is dimmed in a row, but it's wrong
+
+A number dims when the filled squares match it, even if they're in the wrong place. Check the columns that cross it.
+
+### How do I take a mark off?
+
+Tap it again with the same button chosen, or tap undo.
+
+### I'm stuck
+
+You never have to guess. Look for the biggest numbers first, and compare them with the squares that are left in their row or column. Tap the light bulb to take away mistakes, or to see what you could work out next.
+
+### How do I play a puzzle again?
+
+Tap the four squares, choose the puzzle, then tap the round arrow to clear it. It still counts as solved.
+
 ## Configs
 
 ### I can't import a config

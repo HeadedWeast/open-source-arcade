@@ -104,6 +104,7 @@ struct HomeView: View {
         case .solitaire: SolitairePicture()
         case .connect: ConnectPicture()
         case .fit: FitPicture()
+        case .nonograms: NonogramPictureView()
         }
     }
 }
