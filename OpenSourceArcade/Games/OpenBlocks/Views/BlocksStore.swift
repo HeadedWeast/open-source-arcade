@@ -14,6 +14,9 @@ final class BlocksStore: ObservableObject {
     /// Counts of moves and line clears, used to trigger haptics.
     @Published private(set) var moves = 0
     @Published private(set) var clears = 0
+    /// Goes up with each new set of shapes, so a new one is never taken for the one that was in
+    /// its slot before.
+    @Published private(set) var deals = 0
 
     /// The game from before its settings were changed. It comes back if they're changed back
     /// before the settings are closed.
@@ -86,6 +89,7 @@ final class BlocksStore: ObservableObject {
             game = GameState(size: size, options: newOptions)
             before = old
         }
+        deals += 1
         best = max(game.score, defaults.integer(forKey: Self.bestKey(size, newOptions.style)))
         defaults.set(size, forKey: Self.gridSizeKey)
         defaults.set(newOptions.pieceCount, forKey: Self.pieceCountKey)
@@ -133,10 +137,12 @@ final class BlocksStore: ObservableObject {
         if let shape = game.tray[slot], let cells = board.cells(for: shape, at: cell) {
             board.fill(cells, color: shape.color)
         }
+        let isLast = game.tray.filter { $0 != nil }.count == 1
         var options = options
         options.best = best
         guard let lines = game.place(slot: slot, at: cell, options: options) else { return }
         if lines > 0 { fullBoard = board }
+        if isLast { deals += 1 }
         moves += 1
         if lines > 0 { clears += 1 }
         best = max(best, game.score)
@@ -150,6 +156,7 @@ final class BlocksStore: ObservableObject {
 
     func restart() {
         game = GameState(size: gridSize, options: options)
+        deals += 1
         save()
     }
 

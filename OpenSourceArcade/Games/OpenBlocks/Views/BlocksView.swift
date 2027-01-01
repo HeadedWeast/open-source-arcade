@@ -150,6 +150,8 @@ struct BlocksView: View {
             if let shape = shape(in: slot) {
                 ShapeView(shape: shape, cellSize: size / 5.5) // Up to five blocks long
                     .opacity(drag?.slot == slot ? 0 : store.game.board.hasRoom(for: shape) ? 1 : 0.3)
+                    // The last shape of a set is replaced at once, and would turn into the new one.
+                    .id(store.deals)
                     .transition(.asymmetric(insertion: .scale.combined(with: .opacity), removal: .identity))
             }
         }
