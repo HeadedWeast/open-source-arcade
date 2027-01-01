@@ -87,67 +87,38 @@ struct GameState: Equatable, Codable {
 
         // Build a set by placing each shape as it's picked, which proves they all fit.
         // There's always one that does, as a single block fits any gap.
-        var rest = BitGrid(board)
-        var left = pieces
-        tray = helpful.map { isHelpful in
-            func fitting(_ pieces: [Piece]) -> [Piece] {
+        let plan = DealPlanner.plan(helpful.filter { $0 }.count, from: pieces, on: BitGrid(board), using: &generator)
+        var rest = plan.grid
+        tray = plan.shapes
+        var left = pieces.filter { piece in !plan.shapes.contains { piece.name.contains($0.cells) } }
+        while tray.count < options.pieceCount {
+            func fitting(_ pieces: [DealPlanner.Piece]) -> [DealPlanner.Piece] {
                 pieces.compactMap { piece in
                     let shapes = piece.shapes.filter { !rest.places(for: BitPiece($0)).isEmpty }
-                    return shapes.isEmpty ? nil : Piece(name: piece.name, shapes: shapes)
+                    return shapes.isEmpty ? nil : .init(name: piece.name, shapes: shapes)
                 }
             }
             // Only repeat a piece if nothing else fits.
-            var choices = fitting(left)
-            if choices.isEmpty { choices = fitting(pieces) }
-            if isHelpful { choices = Self.mostHelpful(of: choices, on: rest) }
-
-            let piece = choices.randomElement(using: &generator)
-            left.removeAll { $0.name == piece?.name }
-            let shape = piece?.shapes.randomElement(using: &generator)
-            if let bits = shape.map(BitPiece.init), let cell = rest.bestPlace(for: bits)?.cell {
-                rest = rest.placing(bits, row: cell.row, col: cell.col)
-            }
-            return shape
+            let choices = fitting(left)
+            guard let piece = (choices.isEmpty ? fitting(pieces) : choices).randomElement(using: &generator),
+                  let shape = piece.shapes.randomElement(using: &generator) else { break }
+            left.removeAll { $0.name == piece.name }
+            let bits = BitPiece(shape)
+            if let cell = rest.bestPlace(for: bits)?.cell { rest = rest.placing(bits, row: cell.row, col: cell.col) }
+            tray.append(shape)
         }
         tray.shuffle(using: &generator)
     }
 
-    /// A piece that can be dealt, in the directions it can face.
-    private struct Piece {
-        /// The same for pieces that only differ in direction or color.
-        let name: Set<[Cell]>
-        let shapes: [Shape]
-    }
-
     /// The built-in pieces that suit a grid and the player's own, each as likely as any other.
-    private static func pieces(size: Int, custom: [CustomPiece]) -> [Piece] {
-        var pieces: [Piece] = []
+    private static func pieces(size: Int, custom: [CustomPiece]) -> [DealPlanner.Piece] {
+        var pieces: [DealPlanner.Piece] = []
         // The player's come first, to replace built-in pieces they're a copy of.
         for shapes in custom.map(\.orientations) + ShapeFamily.recommended(forGridSize: size).map(\.orientations) {
             let cells = Set(shapes.map(\.cells))
             if pieces.contains(where: { cells.isSubset(of: $0.shapes.map(\.cells)) }) { continue }
-            pieces.append(Piece(name: Set(shapes.flatMap(\.orientations).map(\.cells)), shapes: shapes))
+            pieces.append(.init(name: Set(shapes.flatMap(\.orientations).map(\.cells)), shapes: shapes))
         }
         return pieces
-    }
-
-    /// The pieces that can clear the most lines right now, facing the ways that do.
-    /// If none can clear any, it's a handful of those that fill lines up the most.
-    private static func mostHelpful(of pieces: [Piece], on grid: BitGrid) -> [Piece] {
-        let results = pieces.compactMap { piece in
-            let places = piece.shapes.compactMap { shape in
-                grid.bestPlace(for: BitPiece(shape)).map { (shape: shape, lines: $0.lines, progress: $0.progress) }
-            }
-            return places.max { ($0.lines, $0.progress) < ($1.lines, $1.progress) }.map { best in
-                (lines: best.lines, progress: best.progress, piece: Piece(
-                    name: piece.name,
-                    shapes: places.filter { $0.lines == best.lines && (best.lines > 0 || $0.progress == best.progress) }
-                        .map(\.shape)
-                ))
-            }
-        }
-        let mostLines = results.map(\.lines).max() ?? 0
-        if mostLines > 0 { return results.filter { $0.lines == mostLines }.map(\.piece) }
-        return results.sorted { $0.progress > $1.progress }.prefix(6).map(\.piece)
     }
 }

@@ -475,3 +475,42 @@ func setsDontRepeatPieces(style: DealStyle) throws {
         }
     }
 }
+
+private func plan(_ count: Int, on board: Board) -> DealPlanner.Plan {
+    var generator = SystemRandomNumberGenerator()
+    let pieces = ShapeFamily.recommended(forGridSize: board.size).map {
+        DealPlanner.Piece(name: Set($0.orientations.map(\.cells)), shapes: $0.orientations)
+    }
+    return DealPlanner.plan(count, from: pieces, on: BitGrid(board), using: &generator)
+}
+
+@Test func plansClearTheBoardWhenTheyCan() {
+    // Two rows that are each missing three blocks, and one more block in the way.
+    let grid = board([
+        "........", "........", "#####...", "#####...", "........", "........", "........", "#.......",
+    ])
+    for _ in 0..<10 { #expect(plan(3, on: grid).grid.isEmpty) }
+}
+
+@Test func plansFillGaps() {
+    let gap = board([
+        "####.......", "#..#.......", "#..#.......", "####.......",
+    ] + Array(repeating: "...........", count: 7))
+    // Any other piece would leave part of the gap.
+    for _ in 0..<20 {
+        let grid = plan(1, on: gap).grid
+        #expect(grid.rows[1] & 0b110 == 0b110 && grid.rows[2] & 0b110 == 0b110)
+    }
+}
+
+@Test func edgesAreCountedAroundGaps() {
+    #expect(BitGrid(Board(size: 8)).edges == 32)
+    var grid = Board(size: 8)
+    grid.fill([Cell(row: 0, col: 0)], color: 0)
+    #expect(BitGrid(grid).edges == 32)
+    grid.fill([Cell(row: 4, col: 4)], color: 0)
+    #expect(BitGrid(grid).edges == 36)
+    var full = Board(size: 8)
+    full.fill((0..<64).filter { $0 != 27 }.map { Cell(row: $0 / 8, col: $0 % 8) }, color: 0)
+    #expect(BitGrid(full).edges == 4)
+}

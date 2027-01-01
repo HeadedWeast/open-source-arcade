@@ -41,7 +41,7 @@ struct BlocksSettingsView: View {
                 DealStyleSection(style: $store.dealStyle) { style in
                     switch style {
                     case .random: "Any piece can come up. There's always a way to place the whole set, unless you play with one at a time."
-                    case .helpful: "Mostly pieces that clear the most lines, or help fill them."
+                    case .helpful: "Mostly pieces that work together to fill your gaps, clear several lines or empty the grid."
                     case .startsEasy: "Helpful at first, then more and more random as you get closer to your best score."
                     }
                 }

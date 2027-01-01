@@ -72,6 +72,31 @@ struct BitGrid {
         }
     }
 
+    var isEmpty: Bool { rows.allSatisfy { $0 == 0 } }
+
+    var blocks: Int { rows.reduce(0) { $0 + $1.nonzeroBitCount } }
+
+    /// How many sides of empty cells touch a block or the edge of the board. Small gaps have
+    /// many for their size, and a tidy board has few.
+    var edges: Int {
+        let full: UInt16 = 1 << size - 1
+        var edges = 0
+        var above = full
+        for row in rows {
+            // A wall on each side of the row.
+            let walled = UInt32(row) << 1 | 1 | 1 << (size + 1)
+            edges += ((walled ^ walled >> 1) & (1 << (size + 1) - 1)).nonzeroBitCount + (row ^ above).nonzeroBitCount
+            above = row
+        }
+        return edges + (full ^ above).nonzeroBitCount
+    }
+
+    /// Higher when blocks are gathered into fewer, fuller lines.
+    var fullness: Int {
+        let counts = counts
+        return counts.rows.reduce(0) { $0 + $1 * $1 } + counts.cols.reduce(0) { $0 + $1 * $1 }
+    }
+
     func places(for piece: BitPiece) -> [Cell] {
         var places: [Cell] = []
         guard piece.rows.count <= size, piece.width <= size else { return places }
