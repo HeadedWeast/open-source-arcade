@@ -12,13 +12,16 @@ struct NonogramSettingsView: View {
                     ForEach(NonogramPicture.sizes, id: \.self) { size in
                         NavigationLink("\(size)×\(size) Puzzles") {
                             // Closes the settings too, to show the puzzle.
-                            NonogramList(store: store, size: size) { dismiss() }
+                            NonogramList(store: store, page: .size(size)) { dismiss() }
                         }
+                    }
+                    NavigationLink("My Puzzles") {
+                        NonogramList(store: store, page: .mine) { dismiss() }
                     }
                 } header: {
                     Text("Skip to a Puzzle")
                 } footer: {
-                    Text("Play them in any order. The puzzle you're on is saved.")
+                    Text("Play them in any order. The puzzle you're on is saved. In My Puzzles, draw your own and share them.")
                 }
 
                 ConfigsSection(settings: $store.config)

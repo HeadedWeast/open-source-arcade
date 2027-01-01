@@ -1,20 +1,27 @@
-/// A picture to find, drawn for this app.
+/// A picture to find.
 struct NonogramPicture: Equatable {
-    /// Also marks which puzzle the player's progress is for, so don't change it once released.
+    /// Marks which puzzle the player's progress is for. It's the name if it comes with the app, so
+    /// don't change one once released.
+    let id: String
     let name: String
     let size: Int
     /// Whether each square is filled, in row order.
     let cells: [Bool]
 
-    init(name: String, rows: [String]) {
+    init(id: String, name: String, size: Int, cells: [Bool]) {
+        self.id = id
         self.name = name
-        size = rows.count
-        cells = rows.joined().map { $0 == "#" }
+        self.size = size
+        self.cells = cells
+    }
+
+    init(name: String, rows: [String]) {
+        self.init(id: name, name: name, size: rows.count, cells: rows.joined().map { $0 == "#" })
     }
 }
 
 extension NonogramPicture {
-    /// Every puzzle, by size and then roughly from easy to hard.
+    /// Every puzzle that comes with the app, by size and then roughly from easy to hard.
     ///
     /// Add your own here, but only ones you drew yourself. They need to be square, and the tests
     /// check that each one can be solved without guessing.

@@ -162,6 +162,14 @@ Tap it again with the same button chosen, or tap undo.
 
 You never have to guess. Look for the biggest numbers first, and compare them with the squares that are left in their row or column. Tap the light bulb to take away mistakes, or to see what you could work out next.
 
+### How do I make my own puzzle?
+
+Tap the four squares, choose **Mine**, then **Draw a Puzzle**. If some squares are marked with dots, they can't be worked out from the numbers yet. Change the picture around them, or tap the wand to change the one square that helps the most. You can play and share the puzzle once the dots are gone.
+
+### How do I share a puzzle, or play one I was sent?
+
+Tap the share button beside one of your puzzles to send it as a file. To play one you were sent, save its file to the Files app, then choose **Mine** and tap **Import a Puzzle**. Its name and picture stay hidden until you solve it.
+
 ### How do I play a puzzle again?
 
 Tap the four squares, choose the puzzle, then tap the round arrow to clear it. It still counts as solved.

@@ -34,7 +34,7 @@ struct NonogramView: View {
             }
             .sheet(isPresented: $showingList) {
                 NavigationStack {
-                    NonogramList(store: store, size: store.game.size) { showingList = false }
+                    NonogramList(store: store, page: store.isDrawing ? .mine : .size(store.game.size)) { showingList = false }
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { showingList = false }
@@ -93,8 +93,10 @@ struct NonogramView: View {
 
     private var scores: some View {
         ScoreView(
-            score: store.number, label: "Puzzle",
-            caption: "Puzzle · \(store.solved.count) of \(NonogramPicture.all.count) solved"
+            score: store.number, label: store.isDrawing ? "My puzzle" : "Puzzle",
+            caption: store.isDrawing
+                ? "My puzzles · \(store.game.size)×\(store.game.size)"
+                : "Puzzle · \(store.solvedCount) of \(NonogramPicture.all.count) solved"
         )
     }
 

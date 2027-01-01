@@ -197,6 +197,11 @@ There are 100 puzzles: 30 on 8×8, 40 on 10×10 and 30 on 12×12. The pictures w
 this app, and each can be solved without guessing. In Settings, choose whether to **Cross Off
 Finished Lines**, and **Room for a video**, as in Blocks.
 
+To make your own, tap the four squares and choose **Mine**. The creator marks any squares that
+can't be worked out from the numbers, and its wand changes the one that helps the most. Share a
+finished puzzle as a file, or import one from the Files app. Its picture stays hidden until you
+solve it.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -261,7 +266,7 @@ swift test
 - `OpenSourceArcade/Games/Solitaire`: the same for Solitaire. Deals are checked in `SolitaireSolver.swift`.
 - `OpenSourceArcade/Games/Connect`: the same for Connect. Puzzles are made in `ConnectMaker.swift`, and checked in `ConnectSolver.swift`.
 - `OpenSourceArcade/Games/Fit`: the same for Fit. The pieces are in `FitPieces.swift`. Puzzles are made in `FitMaker.swift`, and checked in `FitSolver.swift`.
-- `OpenSourceArcade/Games/Nonograms`: the same for Nonograms. Draw more pictures in `NonogramPictures.swift`. The tests check that each can be solved, with `NonogramSolver.swift`.
+- `OpenSourceArcade/Games/Nonograms`: the same for Nonograms. Draw more pictures in `NonogramPictures.swift`. The tests check that each can be solved, with `NonogramSolver.swift`. Puzzles that players draw and share are in `NonogramDrawing.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`, and the order of the games in `GameList.swift`.
 - `Tests`: tests for each game's rules.
 

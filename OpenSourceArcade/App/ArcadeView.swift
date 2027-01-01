@@ -128,8 +128,8 @@ struct ArcadeView: View {
             guard fit.solved > 0 else { return nil }
             return "\(fit.solved.formatted()) solved on \(fit.gridSize)×\(fit.gridSize)"
         case .nonograms:
-            guard !nonograms.solved.isEmpty else { return nil }
-            return "\(nonograms.solved.count) of \(NonogramPicture.all.count) solved"
+            guard nonograms.solvedCount > 0 else { return nil }
+            return "\(nonograms.solvedCount) of \(NonogramPicture.all.count) solved"
         }
     }
 }

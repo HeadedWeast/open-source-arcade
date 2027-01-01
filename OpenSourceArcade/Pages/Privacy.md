@@ -1,14 +1,14 @@
 # Privacy Policy
 
-Last updated December 29, 2026
+Last updated January 1, 2027
 
 OSA (Open Source Arcade) doesn't collect any personal information. There are no accounts, ads, analytics or trackers, and we don't run a server.
 
 ## What stays on your iPhone
 
-Your games, best scores, settings, configs and any pieces you make are saved on your iPhone so they're there next time. We can't see them. If you back up your iPhone, they may be included in that backup, which is handled by Apple.
+Your games, best scores, settings, configs and any pieces or puzzles you make are saved on your iPhone so they're there next time. We can't see them. If you back up your iPhone, they may be included in that backup, which is handled by Apple.
 
-If you share a config, its file holds only its name and that game's settings, including any pieces you made. It goes only where you send it.
+If you share a config, its file holds only its name and that game's settings, including any pieces you made. If you share a nonogram you drew, its file holds only its name and picture. They go only where you send them.
 
 ## Tips
 

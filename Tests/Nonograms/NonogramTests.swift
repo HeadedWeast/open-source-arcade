@@ -165,3 +165,126 @@ func puzzlesFitAroundVideo(width: Int, height: Int) {
         }
     }
 }
+
+// MARK: Drawn by players
+
+private let drawnSnake = NonogramDrawing(
+    name: "Snake", size: 5, cells: ["###..", "..#..", "#####", "#....", "#...."].joined().map { $0 == "#" }
+)
+
+@Test func drawingsNeedOneAnswer() {
+    #expect(drawnSnake.isReady)
+    #expect(!NonogramDrawing(name: "", size: 5, cells: Array(repeating: false, count: 25)).isReady)
+    // Two squares on a diagonal could go either way.
+    let diagonal = (0..<25).map { $0 == 0 || $0 == 6 }
+    #expect(!NonogramDrawing(name: "", size: 5, cells: diagonal).isReady)
+    #expect(NonogramDrawing.unclear(size: 5, cells: diagonal) == [0, 1, 5, 6])
+}
+
+@Test func fixingMakesAPictureClearer() {
+    var finished = 0
+    for round in 0..<40 {
+        let size = NonogramDrawing.sizes[round % 4]
+        // About as full as a real picture.
+        var cells = (0..<size * size).map { _ in Int.random(in: 0..<100) < 55 }
+        var left = NonogramDrawing.unclear(size: size, cells: cells).count
+        while left > 0, let cell = NonogramDrawing.fix(size: size, cells: cells) {
+            cells[cell].toggle()
+            let now = NonogramDrawing.unclear(size: size, cells: cells).count
+            #expect(now < left)
+            left = now
+        }
+        if left == 0 { finished += 1 }
+    }
+    #expect(finished >= 36)
+}
+
+@Test func sharedDrawingsComeBackHidden() throws {
+    let copy = try NonogramDrawing(file: drawnSnake.file)
+    #expect(copy.cells == drawnSnake.cells)
+    #expect(copy.name == "Snake")
+    #expect(copy.isImported)
+    #expect(copy.id != drawnSnake.id)
+    #expect(!drawnSnake.fileName.contains("Snake"))
+}
+
+@Test func badFilesAreTurnedAway() {
+    func file(_ rows: [String], kind: String = "nonogram-puzzle") -> Data {
+        try! JSONSerialization.data(withJSONObject: ["kind": kind, "name": "Test", "rows": rows])
+    }
+    let good = ["###..", "..#..", "#####", "#....", "#...."]
+    #expect(throws: Never.self) { try NonogramDrawing(file: file(good)) }
+    let bad = [
+        Data(), Data("{}".utf8), file(good, kind: "other"), file([]), file(Array(good.dropLast())), file(["#"]),
+        file(good.dropLast() + ["#...."  + "."]), file(good.dropLast() + ["#..x."]),
+        file(Array(repeating: String(repeating: "#", count: 50), count: 50)),
+        GameConfig<NonogramSettings>.weast.file, Data(repeating: 32, count: NonogramDrawing.biggestFile + 1),
+    ]
+    for data in bad { #expect(throws: NonogramFileError.unreadable) { try NonogramDrawing(file: data) } }
+    for rows in [Array(repeating: ".....", count: 5), ["#....", ".#...", ".....", ".....", "....."]] {
+        #expect(throws: NonogramFileError.unclear) { try NonogramDrawing(file: file(rows)) }
+    }
+}
+
+@Test func drawingNamesAreTidied() {
+    func name(_ name: String) -> String { NonogramDrawing(name: name, size: 5, cells: drawnSnake.cells).name }
+    #expect(name("  ") == "My Puzzle")
+    #expect(name(" A\nB ") == "A B")
+    #expect(name(String(repeating: "a", count: 99)).count == NonogramDrawing.longestName)
+}
+
+@Test func drawingsAndTheirProgressAreSaved() throws {
+    let saved = try JSONEncoder().encode([drawnSnake])
+    #expect(try JSONDecoder().decode([NonogramDrawing].self, from: saved) == [drawnSnake])
+    var game = NonogramGame(drawnSnake.picture)
+    game.hint()
+    let back = try JSONDecoder().decode(NonogramGame.self, from: JSONEncoder().encode(game))
+    #expect(back == game)
+    #expect(back.picture == drawnSnake.picture)
+}
+
+@Test func canvasDrawsWithoutGaps() {
+    var canvas = NonogramCanvas(size: 5)
+    canvas.startStroke(at: 0)
+    canvas.moveStroke(to: 24)
+    canvas.moveStroke(to: 20)
+    canvas.endStroke()
+    #expect(canvas.cells.indices.filter { canvas.cells[$0] } == [0, 6, 12, 18, 20, 21, 22, 23, 24])
+    // Starting on a filled square clears.
+    canvas.startStroke(at: 24)
+    canvas.moveStroke(to: 20)
+    canvas.endStroke()
+    #expect(canvas.cells.indices.filter { canvas.cells[$0] } == [0, 6, 12, 18])
+    canvas.undo()
+    canvas.undo()
+    #expect(canvas.isBlank)
+    #expect(!canvas.canUndo)
+}
+
+@Test func canvasResizesAroundTheMiddle() {
+    var canvas = NonogramCanvas(drawnSnake)
+    for size in [8, 12, 10, 5] { canvas.resize(to: size) }
+    #expect(canvas.size == 5)
+    #expect(canvas.cells.count == 25)
+    #expect(canvas.cells.filter { $0 }.count > 5)
+    for _ in 0..<4 { canvas.undo() }
+    #expect(canvas == NonogramCanvas(drawnSnake))
+    canvas.clear()
+    #expect(canvas.isBlank)
+    canvas.undo()
+    #expect(canvas.cells == drawnSnake.cells)
+}
+
+/// Players can draw pictures with far more numbers than the ones that come with the app.
+@Test(arguments: [(375, 647), (440, 860)])
+func theBusiestDrawingsFitAroundVideo(width: Int, height: Int) {
+    let screen = CGSize(width: width, height: height)
+    for size in NonogramDrawing.sizes {
+        let clues = Array(repeating: Array(repeating: 1, count: (size + 1) / 2), count: size)
+        for video in VideoSpace.allCases {
+            let layout = NonogramLayout(size: screen, rowClues: clues, colClues: clues, video: video)
+            #expect(layout.cellSize >= 14)
+            #expect(layout.boardWidth + layout.clueWidth <= screen.width - 20 + 0.01)
+        }
+    }
+}

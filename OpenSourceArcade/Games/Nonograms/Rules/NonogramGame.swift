@@ -1,3 +1,5 @@
+import Foundation
+
 /// A hidden picture. The numbers beside each row and column are the lengths of its groups of
 /// filled squares.
 struct NonogramGame: Equatable {
@@ -45,6 +47,15 @@ struct NonogramGame: Equatable {
     }
 
     var size: Int { picture.size }
+
+    /// The same game, with a new name for its picture.
+    func renamed(_ name: String) -> NonogramGame {
+        var game = NonogramGame(NonogramPicture(id: picture.id, name: name, size: size, cells: picture.cells))
+        game.marks = marks
+        game.hints = hints
+        game.history = history
+        return game
+    }
 
     // MARK: Looking
 
@@ -139,14 +150,15 @@ struct NonogramGame: Equatable {
 }
 
 extension NonogramGame: Codable {
-    private enum CodingKeys: CodingKey { case name, marks, hints, history }
+    private enum CodingKeys: CodingKey { case name, marks, hints, history, drawing }
 
-    /// The picture is saved as its name, and has to be one that's still in the app.
+    /// The picture is saved as its name if it comes with the app, and has to still be there.
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let name = try values.decode(String.self, forKey: .name)
         let marks = try values.decode([Mark?].self, forKey: .marks)
-        guard let picture = NonogramPicture.all.first(where: { $0.name == name }), marks.count == picture.cells.count else {
+        let drawing = try values.decodeIfPresent(NonogramDrawing.self, forKey: .drawing)
+        guard let picture = drawing?.picture ?? NonogramPicture.all.first(where: { $0.id == name }), marks.count == picture.cells.count else {
             throw DecodingError.dataCorruptedError(forKey: .name, in: values, debugDescription: "Unknown picture")
         }
         self.init(picture)
@@ -157,7 +169,11 @@ extension NonogramGame: Codable {
 
     func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
-        try values.encode(picture.name, forKey: .name)
+        try values.encode(picture.id, forKey: .name)
+        if let id = UUID(uuidString: picture.id) {
+            let drawing = NonogramDrawing(id: id, name: picture.name, size: picture.size, cells: picture.cells)
+            try values.encode(drawing, forKey: .drawing)
+        }
         try values.encode(marks, forKey: .marks)
         try values.encode(hints, forKey: .hints)
         try values.encode(history, forKey: .history)
