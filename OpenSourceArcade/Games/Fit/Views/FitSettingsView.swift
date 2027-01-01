@@ -25,15 +25,15 @@ struct FitSettingsView: View {
                 }
 
                 Section {
-                    Picker("Pieces", selection: $store.pieces) {
+                    Picker("Biggest piece", selection: $store.pieces) {
                         ForEach(FitPieces.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 } header: {
-                    Text("Pieces")
+                    Text("Biggest piece")
                 } footer: {
-                    Text(store.pieces.summary)
+                    Text("Each puzzle is made from one piece, and the next puzzle uses a different one. Pieces with more squares are harder.")
                 }
 
                 VideoSection()
@@ -61,19 +61,9 @@ struct FitSettingsView: View {
 private extension FitPieces {
     var name: String {
         switch self {
-        case .lines: "Lines"
-        case .small: "Small"
-        case .mixed: "Mixed"
-        case .big: "Big"
-        }
-    }
-
-    var summary: String {
-        switch self {
-        case .lines: "Every piece is a line of 3 squares."
-        case .small: "Pieces have 2 or 3 squares."
-        case .mixed: "Pieces have 2 to 4 squares."
-        case .big: "Pieces have 4 or 5 squares."
+        case .three: "3 squares"
+        case .four: "4 squares"
+        case .five: "5 squares"
         }
     }
 }

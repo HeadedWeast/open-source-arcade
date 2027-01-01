@@ -4,7 +4,7 @@ struct FitSettings: GameSettings {
     static let gameName = "Fit"
 
     var gridSize = FitGame.defaultSize
-    var pieces = FitPieces.mixed
+    var pieces = FitPieces.four
     var video = VideoSpace.wide
 
     static var weast: FitSettings { FitSettings() }

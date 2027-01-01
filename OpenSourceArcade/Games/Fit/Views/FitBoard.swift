@@ -5,7 +5,7 @@ struct FitBoard: View {
     let size: Int
     let open: Set<Int>
     let placed: [FitGame.Placed]
-    /// The piece that's being drawn, and whether it's one that's left.
+    /// The piece that's being drawn, and whether it's finished.
     var drawing: [Int] = []
     var isMatch = false
     let cellSize: CGFloat
@@ -73,50 +73,23 @@ struct FitPieceView: View {
     }
 }
 
-/// The pieces that are left, with how many there are of each.
+/// The piece that the puzzle is made from. It lights up when it's drawn.
 struct FitTray: View {
     let game: FitGame
-    let columns: Int
+    let cellSize: CGFloat
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let drawn = game.drawnKind
-        VStack(spacing: 4) {
-            ForEach(Array(stride(from: 0, to: game.kinds.count, by: columns)), id: \.self) { start in
-                HStack(spacing: 0) {
-                    ForEach(start..<min(start + columns, game.kinds.count), id: \.self) { kind in
-                        item(kind, isDrawn: kind == drawn)
-                    }
-                    // Keeps the last row in line with the ones above it.
-                    if start > 0 {
-                        ForEach(game.kinds.count..<max(start + columns, game.kinds.count), id: \.self) { _ in
-                            Color.clear.frame(maxWidth: 76, maxHeight: 1)
-                        }
-                    }
-                }
-            }
+        let piece = game.piece
+        ZStack(alignment: .topLeading) {
+            FitPieceView(cells: piece.cells, color: theme.text, cellSize: cellSize)
         }
-    }
-
-    private func item(_ kind: Int, isDrawn: Bool) -> some View {
-        let shape = game.kinds[kind], left = game.remaining(kind)
-        let cellSize: CGFloat = 8
-        return VStack(spacing: 3) {
-            ZStack(alignment: .topLeading) {
-                FitPieceView(cells: shape.cells, color: theme.text, cellSize: cellSize)
-            }
-            .frame(width: cellSize * CGFloat(shape.width), height: cellSize * CGFloat(shape.height), alignment: .topLeading)
-            .frame(height: cellSize * 3)
-            Text("×\(left)")
-                .font(.system(.footnote, design: .rounded).bold())
-                .monospacedDigit()
-        }
-        .frame(maxWidth: 76)
-        .padding(.vertical, 4)
-        .background(isDrawn ? theme.board : .clear, in: .rect(cornerRadius: 10))
-        .opacity(left > 0 ? 1 : 0.25)
+        .frame(width: cellSize * CGFloat(piece.width), height: cellSize * CGFloat(piece.height), alignment: .topLeading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(game.isMatch ? theme.board : .clear, in: .rect(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Piece with \(shape.cells.count) squares, \(left) left")
+        .accessibilityLabel("The piece has \(piece.cells.count) squares")
     }
 }
 
@@ -124,11 +97,8 @@ struct FitTray: View {
 struct FitPicture: View {
     var body: some View {
         FitBoard(
-            size: 3, open: Set(0..<9).subtracting([2]),
-            placed: [
-                .init(cells: [0, 1, 4], kind: 0, color: 0), .init(cells: [3, 6], kind: 1, color: 1),
-                .init(cells: [5, 7, 8], kind: 0, color: 5),
-            ],
+            size: 3, open: Set(0..<9).subtracting([4]),
+            placed: [.init(cells: [0, 1, 2, 5], color: 0), .init(cells: [3, 6, 7, 8], color: 5)],
             cellSize: 23
         )
     }

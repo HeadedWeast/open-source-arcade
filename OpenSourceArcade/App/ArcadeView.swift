@@ -35,7 +35,7 @@ enum Game: String, CaseIterable {
         case .mines: "Use the numbers to find every mine."
         case .solitaire: "Sort the cards by suit, from ace to king."
         case .connect: "Join the dots, and fill the whole grid."
-        case .fit: "Fill the shape with every piece."
+        case .fit: "Fill the shape with a single kind of piece."
         }
     }
 }

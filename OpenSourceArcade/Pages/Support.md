@@ -134,15 +134,15 @@ Yes. The app checks that each puzzle has exactly one. If you're stuck, tap the l
 
 ### A piece disappears when I let go
 
-What you draw has to match one of the pieces that are left, facing any direction. The matching piece lights up in the list as you draw. If its count is 0, tap one you've placed to take it back.
+What you draw has to be the piece shown on the screen, facing any direction. It lights up when you've drawn it.
 
 ### How do I draw a T?
 
 Draw the long side, then go back over it and branch off, all without lifting your finger.
 
-### Is there always an answer?
+### I'm stuck
 
-Yes. The app checks that each puzzle has exactly one. If you're stuck, tap the light bulb to place one of the right pieces.
+There's always a square that can only be filled one way, so you never have to guess. Look at corners and dead ends first. If you can't find one, a piece you placed may be wrong. Tap the light bulb to place the next right piece.
 
 ## Configs
 

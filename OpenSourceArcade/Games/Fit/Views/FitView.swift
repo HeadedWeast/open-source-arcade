@@ -65,9 +65,8 @@ struct FitView: View {
                 board(layout)
                     .padding(.vertical, BoardLayout.gap)
                 if !video.isTall {
-                    FitTray(game: store.game, columns: FitPieces.mostKinds)
+                    FitTray(game: store.game, cellSize: 15)
                         .frame(height: FitLayout.trayHeight)
-                        .padding(.horizontal, 12)
                     controls
                         .padding(.horizontal, 18)
                 }
@@ -125,7 +124,7 @@ struct FitView: View {
     private var sideColumn: some View {
         VStack(spacing: 4) {
             Spacer(minLength: 0)
-            FitTray(game: store.game, columns: 3)
+            FitTray(game: store.game, cellSize: 20)
                 .padding(.bottom, 6)
             HStack(spacing: 14) {
                 undoButton
@@ -146,7 +145,7 @@ struct FitView: View {
     private func board(_ layout: BoardLayout) -> some View {
         let game = store.game
         return FitBoard(
-            size: game.size, open: game.open, placed: game.placed, drawing: game.drawing, isMatch: game.drawnKind != nil,
+            size: game.size, open: game.open, placed: game.placed, drawing: game.drawing, isMatch: game.isMatch,
             cellSize: layout.cellSize
         )
         .contentShape(.rect)

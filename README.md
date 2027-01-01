@@ -10,7 +10,7 @@ SwiftUI with no dependencies.
 - **Mines**: use the numbers to find every mine.
 - **Solitaire**: sort the cards by suit, with deals that can always be won.
 - **Connect**: join matching dots with paths that fill the whole grid.
-- **Fit**: work out where every piece goes to fill the shape.
+- **Fit**: fill the shape with copies of a single piece.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -166,19 +166,18 @@ from 5×5 to 11×11, and **Room for a video**, as in Blocks.
 
 ## Fit
 
-- The pieces to place are shown with how many are left of each. Fill every open square with
-  them to solve the puzzle.
+- Each puzzle uses one piece, shown under the grid or beside the video. Fill every open square
+  with copies of it to solve the puzzle. The next puzzle uses a different piece.
 - Drag across the squares where a piece goes to place it, facing any direction, or flipped. To
   make a T, go back over your own squares and branch off.
-- If what you draw isn't one of the pieces that are left, it disappears when you let go.
+- If what you draw isn't the piece, it disappears when you let go.
 - Tap a piece to take it back. Undo goes back as far as you want.
-- Tap the light bulb for a hint, which places one of the right pieces, and takes away any that
-  are in its way.
+- Tap the light bulb for a hint, which places the next piece you could work out, and takes away
+  any that are in its way.
 
-Look for a square with only one way out, and work from there. There are no levels: the app makes
-each puzzle when you start it, and only uses ones with exactly one answer. In Settings, choose a
-grid from 6×6 to 10×10, which **Pieces** you get, from lines of three to shapes of five squares,
-and **Room for a video**, as in Blocks.
+There's always a square that can only be filled one way, so you never have to guess. There are no
+levels: the app makes each puzzle when you start it. In Settings, choose a grid from 6×6 to 10×10,
+the **Biggest piece** you get, from 3 to 5 squares, and **Room for a video**, as in Blocks.
 
 ## Changing settings
 

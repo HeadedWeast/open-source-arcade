@@ -1,29 +1,21 @@
-/// Which pieces puzzles are made from.
+/// The most squares a piece can have. Every puzzle is made from one piece, picked from these.
 enum FitPieces: String, CaseIterable, Codable {
-    case lines, small, mixed, big
+    case three, four, five
 
-    /// More kinds than this in one puzzle would be hard to keep track of.
-    static let mostKinds = 6
-
-    /// Wider than they are tall, to fit side by side. They can be turned and flipped.
-    var kinds: [Shape] {
+    /// Wider than they are tall. They can be turned and flipped. The 2×2 square and the plus are
+    /// left out, because they look the same whichever way they're turned.
+    var shapes: [Shape] {
         switch self {
-        case .lines: [Self.line3]
-        case .small: [Self.line2, Self.line3, Self.corner3]
-        case .mixed: [Self.line2, Self.line3, Self.corner3] + Self.fours
-        case .big: Self.fours + Self.fives
+        case .three: Self.threes
+        case .four: Self.threes + Self.fours
+        case .five: Self.threes + Self.fours + Self.fives
         }
     }
 
-    private static let line2 = Shape(["##"], color: 0)
-    private static let line3 = Shape(["###"], color: 0)
-    private static let corner3 = Shape(["##", "#."], color: 0)
-    private static let fours = [
-        ["####"], ["##", "##"], ["###", ".#."], ["###", "#.."], ["##.", ".##"],
-    ].map { Shape($0, color: 0) }
+    private static let threes = [["###"], ["##", "#."]].map { Shape($0, color: 0) }
+    private static let fours = [["####"], ["###", ".#."], ["###", "#.."], ["##.", ".##"]].map { Shape($0, color: 0) }
     private static let fives = [
         ["#####"], ["####", "#..."], ["####", ".#.."], ["###", "##."], ["###", "#.#"], ["###", "#..", "#.."],
         ["###", ".#.", ".#."], ["##.", ".##", "..#"], ["###.", "..##"], ["##.", ".#.", ".##"], ["##.", ".##", ".#."],
-        [".#.", "###", ".#."],
     ].map { Shape($0, color: 0) }
 }

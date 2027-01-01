@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Holds the current puzzle. Each grid size and set of pieces has its own count of puzzles solved.
+/// Holds the current puzzle. Each grid size and biggest piece has its own count of puzzles solved.
 @MainActor
 final class FitStore: ObservableObject {
     @Published private(set) var game: FitGame
     @Published private(set) var solved: Int
-    /// Goes up when a drawn piece doesn't match any that are left.
+    /// Goes up when a drawn piece isn't the puzzle's piece.
     @Published private(set) var misses = 0
 
     /// The puzzle from before its settings were changed. It comes back if they're changed back
@@ -23,7 +23,7 @@ final class FitStore: ObservableObject {
         self.defaults = defaults
         let saved = defaults.integer(forKey: Self.gridSizeKey)
         let size = FitGame.sizes.contains(saved) ? saved : FitGame.defaultSize
-        let pieces = defaults.string(forKey: Self.piecesKey).flatMap(FitPieces.init) ?? .mixed
+        let pieces = defaults.string(forKey: Self.piecesKey).flatMap(FitPieces.init) ?? .four
         game = defaults.data(forKey: Self.key("game", size, pieces))
             .flatMap { try? JSONDecoder().decode(FitGame.self, from: $0) }
             ?? FitGame(size: size, pieces: pieces)
@@ -97,7 +97,7 @@ final class FitStore: ObservableObject {
 
     func stopDrawing() {
         // A single cell is only a tap.
-        if game.drawing.count > 1, game.drawnKind == nil { misses += 1 }
+        if game.drawing.count > 1, !game.isMatch { misses += 1 }
         change { $0.stopDrawing() }
         save()
     }
@@ -123,7 +123,7 @@ final class FitStore: ObservableObject {
 
     /// - Parameter samePuzzle: whether to clear the grid instead.
     func restart(samePuzzle: Bool = false) {
-        game = samePuzzle ? game.restarted : FitGame(size: gridSize, pieces: pieces)
+        game = samePuzzle ? game.restarted : FitGame(size: gridSize, pieces: pieces, after: game.piece)
         save()
     }
 

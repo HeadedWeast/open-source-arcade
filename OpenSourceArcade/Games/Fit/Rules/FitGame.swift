@@ -1,4 +1,4 @@
-/// A grid with walls, and a set of pieces that fills the rest of it in exactly one way.
+/// A grid with walls, where the rest is filled with copies of one piece in exactly one way.
 ///
 /// Pieces are drawn on the grid instead of dragged there, so there's nothing to turn or flip.
 struct FitGame: Codable, Equatable {
@@ -10,15 +10,14 @@ struct FitGame: Codable, Equatable {
     struct Placed: Codable, Equatable {
         /// Sorted.
         let cells: [Int]
-        let kind: Int
         /// Never the same as a piece beside it, if there's a choice.
         let color: Int
     }
 
     let size: Int
     let pieces: FitPieces
-    /// The kinds of pieces in this puzzle.
-    let kinds: [Shape]
+    /// The piece that this whole puzzle is made from.
+    let piece: Shape
     /// The cells of each piece, sorted. There's no other way to solve the puzzle.
     let answer: [[Int]]
     private(set) var placed: [Placed] = []
@@ -30,45 +29,42 @@ struct FitGame: Codable, Equatable {
     /// What was placed when the finger went down.
     private var before: [Placed]?
 
-    private enum CodingKeys: CodingKey { case size, pieces, kinds, answer, placed, hints, history }
+    private enum CodingKeys: CodingKey { case size, pieces, piece, answer, placed, hints, history }
 
-    init(size: Int, pieces: FitPieces) {
-        self.init(size: size, pieces: pieces, puzzle: FitMaker.make(size: size, pieces: pieces))
+    /// - Parameter last: the piece of the puzzle before, which isn't used again.
+    init(size: Int, pieces: FitPieces, after last: Shape? = nil) {
+        self.init(size: size, pieces: pieces, puzzle: FitMaker.make(size: size, pieces: pieces, after: last))
     }
 
     init(size: Int, pieces: FitPieces, puzzle: FitMaker.Puzzle) {
         self.size = size
         self.pieces = pieces
-        kinds = puzzle.kinds
+        piece = puzzle.piece
         answer = puzzle.answer
     }
 
     /// The same puzzle with nothing placed.
-    var restarted: FitGame { FitGame(size: size, pieces: pieces, puzzle: .init(kinds: kinds, answer: answer)) }
+    var restarted: FitGame { FitGame(size: size, pieces: pieces, puzzle: .init(piece: piece, answer: answer)) }
 
     // MARK: Looking
 
     /// The cells to fill. The rest are walls.
     var open: Set<Int> { Set(answer.joined()) }
 
-    /// Which kind of piece some cells make, however it's turned.
-    func kind(of cells: [Int]) -> Int? {
-        guard let top = cells.map({ $0 / size }).min(), let left = cells.map({ $0 % size }).min() else { return nil }
+    /// Whether some cells make the piece, however it's turned.
+    func isPiece(_ cells: [Int]) -> Bool {
+        guard cells.count == piece.cells.count,
+              let top = cells.map({ $0 / size }).min(), let left = cells.map({ $0 % size }).min() else { return false }
         let shape = Shape(cells: cells.map { Cell(row: $0 / size - top, col: $0 % size - left) }, color: 0)
-        return kinds.firstIndex { $0.cells.count == cells.count && $0.orientations.contains(shape) }
+        return piece.orientations.contains(shape)
     }
-
-    /// How many of a kind of piece the puzzle has.
-    func total(_ kind: Int) -> Int { answer.filter { self.kind(of: $0) == kind }.count }
-
-    func remaining(_ kind: Int) -> Int { total(kind) - placed.filter { $0.kind == kind }.count }
 
     var piecesLeft: Int { answer.count - placed.count }
 
     var isSolved: Bool { placed.count == answer.count }
 
-    /// The kind of piece that's drawn so far, if there's one left.
-    var drawnKind: Int? { kind(of: drawing).flatMap { remaining($0) > 0 ? $0 : nil } }
+    /// Whether the piece is drawn, and would be placed.
+    var isMatch: Bool { isPiece(drawing) }
 
     // MARK: Drawing
 
@@ -85,7 +81,6 @@ struct FitGame: Codable, Equatable {
     mutating func draw(to target: Int) {
         guard before != nil, var last = drawing.last else { return }
         let free = open.subtracting(placed.flatMap(\.cells))
-        let most = kinds.map(\.cells.count).max() ?? 0
         // Starts from the closest cell, so a piece can branch off from the middle.
         if let closest = drawing.min(by: { distance($0, target) < distance($1, target) }),
            distance(closest, target) < distance(last, target) { last = closest }
@@ -93,7 +88,7 @@ struct FitGame: Codable, Equatable {
             let next = steps(from: last, toward: target)
             guard let step = next.first(where: drawing.contains) ?? next.first(where: free.contains) else { return }
             if !drawing.contains(step) {
-                guard drawing.count < most else { return }
+                guard drawing.count < piece.cells.count else { return }
                 drawing.append(step)
             }
             last = step
@@ -112,10 +107,10 @@ struct FitGame: Codable, Equatable {
         return abs(down) > abs(right) ? vertical + horizontal : horizontal + vertical
     }
 
-    /// Lifting the finger. The piece stays if there's one like it left.
+    /// Lifting the finger. What's drawn stays if it's the piece.
     mutating func stopDrawing() {
         guard let before else { return }
-        if let kind = drawnKind { place(drawing, kind: kind) }
+        if isMatch { place(drawing) }
         drawing = []
         self.before = nil
         // Picking up a piece and putting it right back isn't a change.
@@ -126,14 +121,14 @@ struct FitGame: Codable, Equatable {
         }
     }
 
-    private mutating func place(_ cells: [Int], kind: Int) {
+    private mutating func place(_ cells: [Int]) {
         let edge = Set(cells.flatMap { ConnectMaker.neighbors(of: $0, size: size) })
         let taken = Set(placed.filter { !edge.isDisjoint(with: $0.cells) }.map(\.color))
         // The one that's used the least, so that pieces look different.
         let choices = (0..<Self.colors).map { color in (color, uses: placed.filter { $0.color == color }.count) }
         let free = choices.filter { !taken.contains($0.0) }
         let color = (free.isEmpty ? choices : free).min { $0.uses < $1.uses }?.0 ?? 0
-        placed.append(Placed(cells: cells.sorted(), kind: kind, color: color))
+        placed.append(Placed(cells: cells.sorted(), color: color))
     }
 
     // MARK: Help
@@ -146,25 +141,17 @@ struct FitGame: Codable, Equatable {
         placed = last
     }
 
-    /// Places one of the right pieces, and takes away wrong ones that are in its way.
+    /// Places the right piece at a square that can only be filled one way, and takes away wrong
+    /// ones that are in its way.
     mutating func hint() {
         stopDrawing()
         let right = Set(placed.map(\.cells))
-        let missing = answer.filter { !right.contains($0) }
-        guard !missing.isEmpty else { return }
-        // What's walled in on the most sides, as that's where to look first.
-        let free = Set(missing.joined())
-        func freedom(_ piece: [Int]) -> Int {
-            Set(piece.flatMap { ConnectMaker.neighbors(of: $0, size: size) }).intersection(free).subtracting(piece).count
-        }
-        guard let piece = missing.min(by: { freedom($0) < freedom($1) }), let kind = kind(of: piece) else { return }
+        let missing = answer.filter { !right.contains($0) }.flatMap { $0 }
+        let solver = FitSolver(size: size, piece: piece)
+        guard let next = solver.forcedSpot(in: .init(missing), missing)?.list else { return }
         history.append(placed)
-        placed.removeAll { !Set($0.cells).isDisjoint(with: piece) }
-        // A wrong piece somewhere else may have used up the last one of this kind.
-        if remaining(kind) == 0, let wrong = placed.firstIndex(where: { $0.kind == kind && !answer.contains($0.cells) }) {
-            placed.remove(at: wrong)
-        }
-        place(piece, kind: kind)
+        placed.removeAll { !Set($0.cells).isDisjoint(with: next) }
+        place(next)
         hints += 1
     }
 }

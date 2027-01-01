@@ -56,7 +56,7 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
 
     var fit = FitSettings()
     fit.gridSize = 9
-    fit.pieces = .lines
+    fit.pieces = .five
     let eight = GameConfig(name: "Planks", settings: fit)
     #expect(try GameConfig<FitSettings>(file: eight.file).settings == fit)
 }
