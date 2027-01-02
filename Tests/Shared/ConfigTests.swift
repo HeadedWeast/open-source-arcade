@@ -71,6 +71,12 @@ private func file(_ text: String) -> Data { Data(text.utf8) }
     traffic.stops = 3
     let ten = GameConfig(name: "Monday", settings: traffic)
     #expect(try GameConfig<TrafficSettings>(file: ten.file).settings == traffic)
+
+    var escape = EscapeSettings()
+    escape.gridSize = 7
+    escape.difficulty = .expert
+    let eleven = GameConfig(name: "Tight", settings: escape)
+    #expect(try GameConfig<EscapeSettings>(file: eleven.file).settings == escape)
 }
 
 @Test func weastsConfigsAreValid() throws {
@@ -139,6 +145,9 @@ func otherFilesAreRefused(text: String) {
 
     let traffic = try GameConfig<TrafficSettings>(file: file(#"{"game":"traffic","name":"x","settings":{"gridSize":3,"stops":50}}"#))
     #expect(traffic.settings == TrafficSettings())
+
+    let escape = try GameConfig<EscapeSettings>(file: file(#"{"game":"escape","name":"x","settings":{"gridSize":12,"difficulty":"no"}}"#))
+    #expect(escape.settings == EscapeSettings())
 }
 
 @Test func longNamesAreCut() {

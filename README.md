@@ -13,6 +13,7 @@ SwiftUI with no dependencies.
 - **Fit**: fill the shape with copies of a single piece.
 - **Nonograms**: use the numbers to uncover a hidden picture.
 - **Traffic**: clear a crowded lot, and pick everyone up in the order they're waiting.
+- **Escape**: slide the cars aside, and get yours out of the lot.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
@@ -222,6 +223,19 @@ There are no levels, and nothing to buy when you're stuck. The app makes each pu
 it, and checks that it can be solved with 3 stops. In Settings, choose a grid from 6×6 to 10×10, from
 3 to 5 **Stops**, where more of them leave room for mistakes, and **Room for a video**, as in Blocks.
 
+## Escape
+
+- Drag a car to slide it along its lane. Cars don't turn, and can't go through each other.
+- Get the car with the arrow out of the opening in the wall.
+- Sliding a car any distance is one move, and so is sliding the same one again right after. The top
+  of the screen has your moves, and the fewest that solve it.
+- Tap the light bulb for a hint, which shows the next move on the shortest way out from where you
+  are. You can't get stuck for good, because every move can be taken back.
+
+The app makes each puzzle when you need it. It parks cars at random, looks through every way they
+can be arranged, and starts at one that's the right number of moves from the exit. In Settings,
+choose a grid from 5×5 to 7×7, a **Difficulty**, and **Room for a video**, as in Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -292,6 +306,7 @@ swift test
 - `OpenSourceArcade/Games/Fit`: the same for Fit. The pieces are in `FitPieces.swift`. Puzzles are made in `FitMaker.swift`, and checked in `FitSolver.swift`.
 - `OpenSourceArcade/Games/Nonograms`: the same for Nonograms. Draw more pictures in `NonogramPictures.swift`. The tests check that each can be solved, with `NonogramSolver.swift`. Puzzles that players draw and share are in `NonogramDrawing.swift`.
 - `OpenSourceArcade/Games/Traffic`: the same for Traffic. Puzzles are made in `TrafficMaker.swift`, and checked in `TrafficSolver.swift`.
+- `OpenSourceArcade/Games/Escape`: the same for Escape. Puzzles are made in `EscapeMaker.swift`, and solved in `EscapeSolver.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`, and the order of the games in `GameList.swift`.
 - `Tests`: tests for each game's rules.
 

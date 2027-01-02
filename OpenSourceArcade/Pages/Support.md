@@ -192,6 +192,20 @@ Only the first person in line can get on, and only at a stop with their color. T
 
 Tap the light bulb for a hint. If it's a warning sign instead, the puzzle can't be solved from where you are. Tap it to go back to where it could. Every puzzle can be solved from the start. For an easier one, choose a smaller grid or more stops in the game's settings.
 
+## Escape
+
+### How do I play?
+
+Slide the cars along their lanes until the one with the arrow can drive out of the opening in the wall. Cars can't turn, or go through each other.
+
+### A car won't move
+
+It only slides along its own lane, and something is in its way on both sides. Move one of those first.
+
+### I'm stuck
+
+You can always still solve it, whatever you've moved. Tap the light bulb to see the next move on the shortest way out, which starts from where you are now. For shorter puzzles, choose an easier difficulty in the game's settings.
+
 ## Configs
 
 ### I can't import a config

@@ -115,6 +115,7 @@ struct HomeView: View {
         case .fit: FitPicture()
         case .nonograms: NonogramPictureView()
         case .traffic: TrafficPicture()
+        case .escape: EscapePicture()
         }
     }
 }

@@ -12,6 +12,7 @@ struct OpenSourceArcadeApp: App {
     @StateObject private var fit = FitStore()
     @StateObject private var nonograms = NonogramStore()
     @StateObject private var traffic = TrafficStore()
+    @StateObject private var escape = EscapeStore()
 
     init() {
         Task { await TipJar.shared.finishLateTips() }
@@ -21,7 +22,8 @@ struct OpenSourceArcadeApp: App {
         WindowGroup {
             ArcadeView(
                 blocks: blocks, merge: merge, tiles: tiles, network: network, mines: mines, solitaire: solitaire,
-                connect: connect, fit: fit, nonograms: nonograms, traffic: traffic
+                connect: connect, fit: fit, nonograms: nonograms, traffic: traffic,
+                escape: escape
             )
         }
     }

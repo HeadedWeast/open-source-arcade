@@ -101,7 +101,7 @@ struct VehicleView: View {
 }
 
 /// The shape of a vehicle in the theme's style. It fills its frame.
-private struct VehicleBody: View {
+struct VehicleBody: View {
     let color: Color
     /// The width of the vehicle.
     let unit: CGFloat
@@ -124,7 +124,7 @@ private struct VehicleBody: View {
     }
 }
 
-private extension Theme {
+extension Theme {
     /// For writing on a color. It's light on dim ones, such as Dark's greys.
     func ink(on color: Color) -> Color {
         if blockStyle == .neon { return color }

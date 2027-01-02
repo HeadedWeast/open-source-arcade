@@ -14,6 +14,7 @@ enum Game: String, CaseIterable {
     case fit
     case nonograms
     case traffic
+    case escape
 
     var name: String {
         switch self {
@@ -27,6 +28,7 @@ enum Game: String, CaseIterable {
         case .fit: "Fit"
         case .nonograms: "Nonograms"
         case .traffic: "Traffic"
+        case .escape: "Escape"
         }
     }
 
@@ -42,6 +44,7 @@ enum Game: String, CaseIterable {
         case .fit: "Fill the shape with a single kind of piece."
         case .nonograms: "Use the numbers to uncover a hidden picture."
         case .traffic: "Clear the lot, and pick everyone up in order."
+        case .escape: "Slide the cars aside, and get yours out."
         }
     }
 }
@@ -62,6 +65,7 @@ struct ArcadeView: View {
     @ObservedObject var fit: FitStore
     @ObservedObject var nonograms: NonogramStore
     @ObservedObject var traffic: TrafficStore
+    @ObservedObject var escape: EscapeStore
     @State private var playing: Game?
 
     var body: some View {
@@ -99,6 +103,9 @@ struct ArcadeView: View {
                     .transition(.opacity)
             case .traffic:
                 Themed(game: .traffic) { TrafficView(store: traffic) { show(nil) } }
+                    .transition(.opacity)
+            case .escape:
+                Themed(game: .escape) { EscapeView(store: escape) { show(nil) } }
                     .transition(.opacity)
             }
         }
@@ -140,6 +147,9 @@ struct ArcadeView: View {
         case .traffic:
             guard traffic.solved > 0 else { return nil }
             return "\(traffic.solved.formatted()) solved on \(traffic.gridSize)×\(traffic.gridSize)"
+        case .escape:
+            guard escape.solved > 0 else { return nil }
+            return "\(escape.solved.formatted()) solved on \(escape.gridSize)×\(escape.gridSize), \(escape.difficulty.name)"
         }
     }
 }
