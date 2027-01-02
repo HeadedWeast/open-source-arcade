@@ -13,6 +13,7 @@ struct AppSettingsView: View {
                 }
                 MotionSection()
                 VibrationSection()
+                UpdateSection()
                 AboutSection()
             }
             .formStyle(.grouped)

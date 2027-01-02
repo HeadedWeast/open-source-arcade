@@ -2,7 +2,7 @@ import SwiftUI
 
 struct AboutSection: View {
     private static let sourceCode = URL(string: "https://github.com/HeadedWeast/open-source-arcade")!
-    private static let appStore = URL(string: "https://apps.apple.com/app/id6853874050")!
+    static let appStore = URL(string: "https://apps.apple.com/app/id6853874050")!
     private static let review = URL(string: "https://apps.apple.com/app/id6853874050?action=write-review")!
 
     @ObservedObject private var tipJar = TipJar.shared

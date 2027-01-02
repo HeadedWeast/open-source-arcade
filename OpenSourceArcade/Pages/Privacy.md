@@ -14,6 +14,10 @@ If you share a config, its file holds only its name and that game's settings, in
 
 Tips are optional and paid through the App Store. Apple handles the payment under its own [privacy policy](https://www.apple.com/legal/privacy/). We never get your name, card or contact details. Apple gives us sales reports that don't identify you.
 
+## Checking for updates
+
+Once a day, when you open it, OSA asks Apple's App Store for the number of its newest version. The request holds nothing about you or your games, and we never see it. Like with any website, Apple can see the internet address it came from. Turn off **Check for Updates** in the settings on the home screen to stop it.
+
 ## Links and getting in touch
 
 OSA links to GitHub. If you open a link or post there, [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies, and anything you post is public. We only use what you post to help you and improve the game.

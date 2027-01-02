@@ -174,6 +174,20 @@ Tap the share button beside one of your puzzles to send it as a file. To play on
 
 Tap the four squares, choose the puzzle, then tap the round arrow to clear it. It still counts as solved.
 
+## Traffic
+
+### A vehicle won't move
+
+It only drives straight ahead, the way its arrow points. If something is in its way, it bumps into it and stays. Move the other one first.
+
+### Nobody is getting on
+
+Only the first person in line can get on, and only at a stop with their color. They're circled. Send a vehicle with the same number.
+
+### I'm stuck
+
+Tap the light bulb for a hint. If it's a warning sign instead, the puzzle can't be solved from where you are. Tap it to go back to where it could. Every puzzle can be solved from the start. For an easier one, choose a smaller grid or more stops in the game's settings.
+
 ## Configs
 
 ### I can't import a config
@@ -185,6 +199,10 @@ Save the file to the Files app first. Then open that game's settings, go to **Co
 A config replaces all of the game's settings, and in Blocks your own pieces too. It can also start a new game. If you chose to save yours first, they're in the list as **My Settings**.
 
 ## Everything else
+
+### I don't want to hear about updates
+
+Tap the cross to hide the notice until the next version. To stop checking, tap the gear on the home screen and turn off **Check for Updates**.
 
 ### I want a refund for a tip
 

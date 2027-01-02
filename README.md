@@ -12,12 +12,16 @@ SwiftUI with no dependencies.
 - **Connect**: join matching dots with paths that fill the whole grid.
 - **Fit**: fill the shape with copies of a single piece.
 - **Nonograms**: use the numbers to uncover a hidden picture.
+- **Traffic**: clear a crowded lot, and pick everyone up in the order they're waiting.
 
 Choose a game on the home screen. Settings there has the theme, support and privacy
 pages, and an optional tip. Each game has settings of its own too.
 
 Tap the pencil on the home screen to put the games in your own order, hide the ones you don't
 play, and sort them into groups. Holding a game has some of the same choices.
+
+Once a day, the app asks the App Store if there's a newer version, and says so on the home screen.
+You can turn that off in Settings. There's no server involved apart from Apple's.
 
 ## Blocks
 
@@ -202,6 +206,22 @@ can't be worked out from the numbers, and its wand changes the one that helps th
 finished puzzle as a file, or import one from the Files app. Its picture stays hidden until you
 solve it.
 
+## Traffic
+
+- Tap a vehicle to drive it out of the lot. It only goes straight ahead, the way its arrow points,
+  so anything in its way has to go first.
+- It waits at one of the stops. Whoever is first in line gets on if a vehicle with their number is
+  there. Vans take 4 people and buses 6, and they leave once they're full.
+- Pick everyone up to solve the puzzle. It's a traffic jam when every stop is taken and the first
+  person in line can't get on.
+- Tap the light bulb for a hint, which circles the vehicle to send next. It turns into a warning
+  sign when there's no way to solve the puzzle anymore, and offers to go back to where there was.
+- Undo goes back as far as you want.
+
+There are no levels, and nothing to buy when you're stuck. The app makes each puzzle when you start
+it, and checks that it can be solved with 3 stops. In Settings, choose a grid from 6×6 to 10×10, from
+3 to 5 **Stops**, where more of them leave room for mistakes, and **Room for a video**, as in Blocks.
+
 ## Changing settings
 
 Changing how a game plays starts a new one, in every game. A warning tells you before you
@@ -267,6 +287,7 @@ swift test
 - `OpenSourceArcade/Games/Connect`: the same for Connect. Puzzles are made in `ConnectMaker.swift`, and checked in `ConnectSolver.swift`.
 - `OpenSourceArcade/Games/Fit`: the same for Fit. The pieces are in `FitPieces.swift`. Puzzles are made in `FitMaker.swift`, and checked in `FitSolver.swift`.
 - `OpenSourceArcade/Games/Nonograms`: the same for Nonograms. Draw more pictures in `NonogramPictures.swift`. The tests check that each can be solved, with `NonogramSolver.swift`. Puzzles that players draw and share are in `NonogramDrawing.swift`.
+- `OpenSourceArcade/Games/Traffic`: the same for Traffic. Puzzles are made in `TrafficMaker.swift`, and checked in `TrafficSolver.swift`.
 - `OpenSourceArcade/Shared`: what more than one game's rules need, such as configs in `GameConfig.swift`, and the order of the games in `GameList.swift`.
 - `Tests`: tests for each game's rules.
 

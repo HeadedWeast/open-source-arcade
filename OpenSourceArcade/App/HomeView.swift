@@ -6,6 +6,9 @@ struct HomeView: View {
     let bestScore: (Game) -> String?
     @Environment(\.theme) private var theme
     @AppStorage(EditGamesView.settingKey) private var savedList: Data?
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(UpdateChecker.settingKey) private var checksForUpdates = true
+    @StateObject private var updates = UpdateChecker()
     @State private var showingSettings = false
     @State private var editing = false
 
@@ -23,6 +26,9 @@ struct HomeView: View {
                 }
                 .padding(.bottom, 8)
 
+                if let version = updates.version {
+                    UpdateNotice(version: version) { Motion.animate { updates.hide() } }
+                }
                 ForEach(list.sections) { section in
                     if let group = section.group {
                         Text(group.name)
@@ -48,6 +54,9 @@ struct HomeView: View {
         .foregroundStyle(theme.text)
         .sheet(isPresented: $showingSettings) { AppSettingsView() }
         .sheet(isPresented: $editing) { EditGamesView() }
+        .task(id: [scenePhase == .active, checksForUpdates]) {
+            if scenePhase == .active { await updates.check() }
+        }
     }
 
     private var list: GameList { GameList(saved: savedList, games: Game.allCases.map(\.rawValue)) }
@@ -105,6 +114,7 @@ struct HomeView: View {
         case .connect: ConnectPicture()
         case .fit: FitPicture()
         case .nonograms: NonogramPictureView()
+        case .traffic: TrafficPicture()
         }
     }
 }
