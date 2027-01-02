@@ -68,37 +68,37 @@ struct ArcadeView: View {
         ZStack {
             switch playing {
             case nil:
-                HomeView(play: show, bestScore: bestScore)
+                Themed { HomeView(play: show, bestScore: bestScore) }
                     .transition(.opacity)
             case .blocks:
-                BlocksView(store: blocks) { show(nil) }
+                Themed(game: .blocks) { BlocksView(store: blocks) { show(nil) } }
                     .transition(.opacity)
             case .merge:
-                MergeView(store: merge) { show(nil) }
+                Themed(game: .merge) { MergeView(store: merge) { show(nil) } }
                     .transition(.opacity)
             case .tiles:
-                TilesView(store: tiles) { show(nil) }
+                Themed(game: .tiles) { TilesView(store: tiles) { show(nil) } }
                     .transition(.opacity)
             case .network:
-                NetworkView(store: network) { show(nil) }
+                Themed(game: .network) { NetworkView(store: network) { show(nil) } }
                     .transition(.opacity)
             case .mines:
-                MinesView(store: mines) { show(nil) }
+                Themed(game: .mines) { MinesView(store: mines) { show(nil) } }
                     .transition(.opacity)
             case .solitaire:
-                SolitaireView(store: solitaire) { show(nil) }
+                Themed(game: .solitaire) { SolitaireView(store: solitaire) { show(nil) } }
                     .transition(.opacity)
             case .connect:
-                ConnectView(store: connect) { show(nil) }
+                Themed(game: .connect) { ConnectView(store: connect) { show(nil) } }
                     .transition(.opacity)
             case .fit:
-                FitView(store: fit) { show(nil) }
+                Themed(game: .fit) { FitView(store: fit) { show(nil) } }
                     .transition(.opacity)
             case .nonograms:
-                NonogramView(store: nonograms) { show(nil) }
+                Themed(game: .nonograms) { NonogramView(store: nonograms) { show(nil) } }
                     .transition(.opacity)
             case .traffic:
-                TrafficView(store: traffic) { show(nil) }
+                Themed(game: .traffic) { TrafficView(store: traffic) { show(nil) } }
                     .transition(.opacity)
             }
         }

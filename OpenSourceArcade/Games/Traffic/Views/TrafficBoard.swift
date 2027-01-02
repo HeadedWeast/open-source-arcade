@@ -11,7 +11,6 @@ struct TrafficBoard: View {
     /// The vehicle that a hint points at.
     var hint: Int?
     let cellSize: CGFloat
-    var showsNumbers = true
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -38,7 +37,7 @@ struct TrafficBoard: View {
         let bump = (CGFloat(room(index)) + 0.1) * cellSize
         // Past the edge of the lot, wherever it is.
         let out = CGFloat(vehicle.path(size: size).count + vehicle.length) * cellSize
-        return VehicleView(vehicle: vehicle, cellSize: cellSize, showsNumber: showsNumbers, isMarked: hint == index)
+        return VehicleView(vehicle: vehicle, cellSize: cellSize, isMarked: hint == index)
             .keyframeAnimator(initialValue: 0, trigger: bumps[index] ?? 0) { view, distance in
                 view.offset(way * (Motion.isMinimal ? 0 : distance))
             } keyframes: { _ in
@@ -65,10 +64,9 @@ private func * (way: CGSize, distance: CGFloat) -> CGSize {
 struct VehicleView: View {
     let vehicle: Vehicle
     let cellSize: CGFloat
-    /// Some colors look alike in Dark, so vehicles and people have numbers too.
-    var showsNumber = true
     var isMarked = false
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiates
 
     var body: some View {
         let length = CGFloat(vehicle.length)
@@ -84,7 +82,7 @@ struct VehicleView: View {
                 .font(.system(size: cellSize * 0.36, weight: .black))
                 .foregroundStyle(theme.ink(on: color))
                 .offset(y: -(length - 1) / 2 * cellSize)
-            if showsNumber {
+            if theme.isGrey || differentiates {
                 Text("\(vehicle.color + 1)")
                     .font(.system(size: cellSize * 0.46, weight: .bold, design: .rounded))
                     .foregroundStyle(theme.ink(on: color))
@@ -145,15 +143,16 @@ struct TrafficTray: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
+        let stopWidth = TrafficLayout.stopWidth(stops: game.stops, in: width)
         VStack(spacing: 8) {
             line
-            HStack(spacing: 6) {
+            HStack(spacing: TrafficLayout.stopGap) {
                 ForEach(0..<game.stops, id: \.self) { stop in
                     ZStack {
                         RoundedRectangle(cornerRadius: 8)
                             .strokeBorder(theme.text.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                         if let parked = game.state.parked[stop] {
-                            ParkedView(vehicle: game.vehicles[parked.vehicle], riders: parked.riders)
+                            ParkedView(vehicle: game.vehicles[parked.vehicle], riders: parked.riders, width: stopWidth - 4)
                                 .id(parked.vehicle)
                                 .transition(Motion.isMinimal ? .identity : .asymmetric(
                                     insertion: .offset(y: 24).combined(with: .opacity),
@@ -161,7 +160,7 @@ struct TrafficTray: View {
                                 ))
                         }
                     }
-                    .frame(width: TrafficLayout.stopWidth, height: TrafficLayout.stopHeight)
+                    .frame(width: stopWidth, height: TrafficLayout.stopHeight)
                 }
             }
         }
@@ -200,14 +199,20 @@ private struct PersonView: View {
     let color: Int
     let isFirst: Bool
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiates
 
     var body: some View {
         let size = TrafficLayout.person
         ZStack {
             BlockView(color: theme.block(color), size: size, isRound: true)
-            Text("\(color + 1)")
-                .font(.system(size: size * 0.62, weight: .bold, design: .rounded))
-                .foregroundStyle(theme.ink(on: theme.block(color)))
+            Group {
+                if theme.isGrey || differentiates {
+                    Text("\(color + 1)").font(.system(size: size * 0.62, weight: .bold, design: .rounded))
+                } else {
+                    Image(systemName: "person.fill").font(.system(size: size * 0.5))
+                }
+            }
+            .foregroundStyle(theme.ink(on: theme.block(color)))
         }
         .overlay { if isFirst { Circle().stroke(theme.text, lineWidth: 2).padding(-1) } }
     }
@@ -217,18 +222,24 @@ private struct PersonView: View {
 private struct ParkedView: View {
     let vehicle: Vehicle
     let riders: Int
+    let width: CGFloat
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiates
 
     var body: some View {
-        let unit = TrafficLayout.stopWidth - 4
         let color = theme.block(vehicle.color), ink = theme.ink(on: color)
         ZStack {
-            VehicleBody(color: color, unit: unit)
+            VehicleBody(color: color, unit: width)
             VStack(spacing: 2) {
-                Text("\(vehicle.color + 1)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(ink)
-                    .frame(height: 14)
+                Group {
+                    if theme.isGrey || differentiates {
+                        Text("\(vehicle.color + 1)").font(.system(size: 13, weight: .bold, design: .rounded))
+                    } else {
+                        Image(systemName: "chevron.up").font(.system(size: 9, weight: .black))
+                    }
+                }
+                .foregroundStyle(ink)
+                .frame(height: 14)
                 ForEach(0..<vehicle.length, id: \.self) { row in
                     HStack(spacing: 3) {
                         ForEach(0..<2, id: \.self) { side in
@@ -241,7 +252,7 @@ private struct ParkedView: View {
                 }
             }
         }
-        .frame(width: unit, height: vehicle.length == 2 ? 44 : TrafficLayout.stopHeight - 4)
+        .frame(width: width, height: vehicle.length == 2 ? 44 : TrafficLayout.stopHeight - 4)
     }
 }
 
@@ -254,7 +265,7 @@ struct TrafficPicture: View {
                 Vehicle(row: 0, col: 2, heading: .right, length: 2, color: 5),
                 Vehicle(row: 2, col: 1, heading: .down, length: 2, color: 2),
             ],
-            isInLot: [true, true, true], cellSize: 23, showsNumbers: false
+            isInLot: [true, true, true], cellSize: 23
         )
     }
 }

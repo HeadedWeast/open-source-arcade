@@ -34,10 +34,7 @@ struct NetworkSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .network)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

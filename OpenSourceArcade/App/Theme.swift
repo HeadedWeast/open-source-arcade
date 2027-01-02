@@ -34,6 +34,7 @@ struct Theme: Identifiable, Equatable {
 /// What color pieces are in the Dark theme. The rest of it stays the same.
 enum DarkColors: String, CaseIterable {
     static let settingKey = "darkColors"
+    static let normal = DarkColors.muted
 
     case grey, muted, full
 
@@ -59,6 +60,9 @@ extension Theme {
     /// The theme with this ID, or `nil` for automatic.
     static func fixed(id: String) -> Theme? { all.first { $0.id == id } }
 
+    /// Whether its pieces are all grey, so that color can't tell them apart.
+    var isGrey: Bool { id == Theme.dark.id && blocks == Theme.dark.blocks }
+
     /// The same theme, with the player's choice of colors if it's Dark.
     func with(_ colors: DarkColors) -> Theme {
         guard id == Theme.dark.id else { return self }
@@ -81,8 +85,8 @@ extension Theme {
         background: 0xF4F5FA, board: 0xD9DDEA, emptyCell: 0xEEF0F7, text: 0x1B1F33,
         blocks: [0xD99000, 0x1E9BD7, 0xE0475B, 0x22A06B, 0xEB7424, 0x4C6FE7, 0x9A5BE0]
     )
-    /// Only greys, kept dim so the screen gives off as little light as possible, unless the
-    /// player chooses other `DarkColors`.
+    /// Kept dim, so the screen gives off as little light as possible. These are its greys. See
+    /// `DarkColors` for the others.
     static let dark = Theme(
         id: "dark", name: "Dark", isDark: true, blockStyle: .soft,
         background: 0x000000, board: 0x0C0C0C, emptyCell: 0x181818, text: 0xB0B0B0,

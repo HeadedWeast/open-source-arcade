@@ -58,14 +58,13 @@ struct TrafficView: View {
             )
             VStack(spacing: 0) {
                 if video.isTall {
-                    let sideWidth = proxy.size.width - layout.videoSize.width - ScreenLayout.tallVideoMargin
                     HStack(spacing: 0) {
-                        if video == .tallRight { sideColumn(width: sideWidth) }
+                        if video == .tallRight { sideColumn(screen: proxy.size.width) }
                         scores
                             .padding(.horizontal, 8)
                             .frame(width: layout.videoSize.width)
                             .padding(video == .tallLeft ? .leading : .trailing, ScreenLayout.tallVideoMargin)
-                        if video == .tallLeft { sideColumn(width: sideWidth) }
+                        if video == .tallLeft { sideColumn(screen: proxy.size.width) }
                     }
                     .frame(height: layout.videoSize.height)
                 } else {
@@ -133,10 +132,10 @@ struct TrafficView: View {
     }
 
     /// The controls when they're beside a vertical video.
-    private func sideColumn(width: CGFloat) -> some View {
+    private func sideColumn(screen: CGFloat) -> some View {
         VStack(spacing: 4) {
             Spacer(minLength: 0)
-            TrafficTray(game: store.game, width: width - 8, rows: 4)
+            TrafficTray(game: store.game, width: TrafficLayout.sideWidth(screen: screen), rows: 4)
                 .padding(.bottom, 8)
             HStack(spacing: 14) {
                 undoButton
@@ -151,7 +150,7 @@ struct TrafficView: View {
             }
             .padding(.horizontal, 8)
         }
-        .frame(width: width)
+        .frame(maxWidth: .infinity)
     }
 
     private func board(_ layout: BoardLayout) -> some View {

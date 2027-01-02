@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct ThemePicker: View {
-    @AppStorage(Theme.settingKey) private var themeID = Theme.automaticID
-    @AppStorage(DarkColors.settingKey) private var darkColors = DarkColors.grey
+    @Binding var themeID: String
+    @Binding var darkColors: DarkColors
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

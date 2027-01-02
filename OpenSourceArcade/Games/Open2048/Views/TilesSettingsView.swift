@@ -42,10 +42,7 @@ struct TilesSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .tiles)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

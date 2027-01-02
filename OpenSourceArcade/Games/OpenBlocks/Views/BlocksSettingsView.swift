@@ -55,10 +55,7 @@ struct BlocksSettingsView: View {
                     footer: "How far pieces pull ahead of your finger. At 0% they move exactly with it."
                 )
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .blocks)
 
                 Section {
                     ForEach(store.options.custom) { piece in

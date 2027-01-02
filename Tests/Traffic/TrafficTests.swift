@@ -158,6 +158,13 @@ private func canSolve(_ game: TrafficGame) -> Bool {
     for screen in [CGSize(width: 375, height: 647), CGSize(width: 393, height: 759), CGSize(width: 440, height: 860)] {
         let layout = BoardLayout(size: screen, gridSize: size, video: video, trayHeight: TrafficLayout.trayHeight)
         #expect(layout.cellSize >= 24)
+        // Each stop is wide enough for two people side by side.
+        let room = video.isTall ? TrafficLayout.sideWidth(screen: screen.width) : screen.width - 2 * ScreenLayout.sideMargin
+        #expect(!video.isTall || room + layout.videoSize.width + ScreenLayout.tallVideoMargin <= screen.width)
+        for stops in TrafficGame.stopChoices {
+            let stop = TrafficLayout.stopWidth(stops: stops, in: room)
+            #expect(stop >= 26 && CGFloat(stops) * stop + CGFloat(stops - 1) * TrafficLayout.stopGap <= room + 0.01)
+        }
         #expect(layout.boardWidth <= screen.width - 2 * ScreenLayout.sideMargin)
         #expect(layout.videoSize.height >= layout.videoSize.width * (video.isTall ? 16 / 9 : 9 / 16) - 0.01)
     }

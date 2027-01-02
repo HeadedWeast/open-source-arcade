@@ -7,10 +7,7 @@ struct AppSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection()
                 MotionSection()
                 VibrationSection()
                 UpdateSection()

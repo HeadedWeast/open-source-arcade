@@ -16,7 +16,10 @@ struct WindowAppearance: UIViewRepresentable {
 
     final class StyleView: UIView {
         var style: UIUserInterfaceStyle = .unspecified {
-            didSet { window?.overrideUserInterfaceStyle = style }
+            didSet {
+                // A screen that's on its way out mustn't change it back.
+                if style != oldValue { window?.overrideUserInterfaceStyle = style }
+            }
         }
 
         override func didMoveToWindow() {

@@ -46,10 +46,7 @@ struct MinesSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .mines)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

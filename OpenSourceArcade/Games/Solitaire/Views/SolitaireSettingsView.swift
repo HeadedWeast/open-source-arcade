@@ -32,10 +32,7 @@ struct SolitaireSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .solitaire)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

@@ -28,10 +28,7 @@ struct ConnectSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .connect)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

@@ -36,10 +36,7 @@ struct NonogramSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .nonograms)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

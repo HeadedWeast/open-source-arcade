@@ -40,10 +40,7 @@ struct FitSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .fit)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

@@ -28,6 +28,10 @@ Changing how a game plays starts a new one, so scores stay fair. Themes, room fo
 
 Turn on **Minimal Animations** in the settings of any game. It applies to all of them. In Merge, pieces then drop as fast as you tap.
 
+### Can a game have its own theme?
+
+Yes. In the game's settings, under **Theme**, choose **Only** that game, then pick a theme. To make every game match again, tap **Use This Theme in Every Game**.
+
 ### I don't want vibration
 
 Turn off **Vibration** in the settings of any game. It applies to all of them.
@@ -182,7 +186,7 @@ It only drives straight ahead, the way its arrow points. If something is in its 
 
 ### Nobody is getting on
 
-Only the first person in line can get on, and only at a stop with their color. They're circled. Send a vehicle with the same number.
+Only the first person in line can get on, and only at a stop with their color. They're circled. Send a vehicle in the same color. If you find the colors hard to tell apart, turn on **Differentiate Without Color** in your iPhone's accessibility settings to add numbers.
 
 ### I'm stuck
 

@@ -78,10 +78,7 @@ struct MergeSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .merge)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")

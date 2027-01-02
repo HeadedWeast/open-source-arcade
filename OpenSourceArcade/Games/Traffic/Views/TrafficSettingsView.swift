@@ -40,10 +40,7 @@ struct TrafficSettingsView: View {
                 MotionSection()
                 VibrationSection()
 
-                Section("Theme") {
-                    ThemePicker()
-                        .listRowInsets(EdgeInsets())
-                }
+                ThemeSection(game: .traffic)
             }
             .formStyle(.grouped)
             .navigationTitle("Settings")
