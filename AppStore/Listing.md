@@ -90,7 +90,7 @@ NEW IN 1.1: Four more single-player games (Fit, Nonograms, Traffic and Escape), 
 
 PURPOSE AND AUDIENCE: OSA (Open Source Arcade) is a free collection of eleven single-player games: Blocks, Merge, 2048, Network, Mines, Solitaire, Connect, Fit, Nonograms, Traffic and Escape. It's for anyone who wants simple puzzle and card games without ads. Each game can leave space at the top of the screen for a picture-in-picture video from another app. OSA doesn't play video itself. The video in the first screenshot is an illustration.
 
-SETUP AND ACCESS: No setup, sign-in or sample files are needed. Open the app and tap a game to play. Each game has its own settings (gear button), and general settings are on the home screen. The attached screen recording is of version 1.0, from an iPhone 16 Pro. It shows the first seven games, the settings and the optional tip. The account email on the payment sheet is covered.
+SETUP AND ACCESS: No setup, sign-in or sample files are needed. Open the app and tap a game to play. Each game has its own settings (gear button), and general settings are on the home screen.
 
 PLAYER-MADE PUZZLES: In Nonograms, players can draw a puzzle and share it as a file with the iOS share sheet, or import one from the Files app. Nothing is uploaded or posted, and the app has no accounts and no public user-generated content.
 
